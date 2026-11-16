@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>结算单元 - 访问控制 - 360智汇云</title>
-  <link rel="stylesheet" href="shared/base.css?v=20261109a">
-  <link rel="stylesheet" href="styles.css?v=20261109a">
+  <link rel="stylesheet" href="shared/base.css?v=20261116a">
+  <link rel="stylesheet" href="styles.css?v=20261116a">
 </head>
 
 <body>
@@ -115,7 +115,7 @@
         <a class="header-link" href="#">工单</a>
         <!-- 待办 hover 下拉框 -->
         <div class="msg-entry todo-entry">
-          <a class="header-link msg-trigger" href="#">待办<span class="badge" id="todo-badge">0</span><span class="nav-change-badge">本期改动</span></a>
+          <a class="header-link msg-trigger" href="#">待办<span class="badge" id="todo-badge">0</span></a>
           <div class="msg-dropdown" role="dialog" aria-label="待办列表">
             <div class="md-panel">
               <div class="md-tabs">
@@ -132,7 +132,7 @@
         </div>
         <!-- 消息 hover 下拉框（仅展示通知） -->
         <div class="msg-entry">
-          <a class="header-link msg-trigger" href="#">消息<span class="badge">65</span><span class="nav-change-badge">本期改动</span></a>
+          <a class="header-link msg-trigger" href="#">消息<span class="badge">65</span></a>
           <div class="msg-dropdown" role="dialog" aria-label="消息列表">
             <div class="md-panel">
               <div class="md-tabs" id="md-tabs">
@@ -221,10 +221,9 @@
                 <a class="ud-item" id="ud-profile" href="#" role="menuitem">
                   <svg class="ud-ico" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5.2" r="2.4" stroke="currentColor" stroke-width="1.2"/><path d="M1.8 13.5c0-2.3 1.9-3.9 4.2-3.9s4.2 1.6 4.2 3.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M10.5 4h4M10.5 6.8h4M12 9.6h2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
                   <span>个人信息</span>
-                  <span class="ud-badge">本期改动</span>
                   <svg class="ud-arrow" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </a>
-                <a class="ud-item" href="#" role="menuitem">
+                <a class="ud-item" id="ud-org" href="#" role="menuitem">
                   <svg class="ud-ico" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5.2" r="2.4" stroke="currentColor" stroke-width="1.2"/><path d="M1.8 13.5c0-2.3 1.9-3.9 4.2-3.9s4.2 1.6 4.2 3.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M10.4 3.2a2.4 2.4 0 010 4.4M12 9.9c1.3.5 2.2 1.8 2.2 3.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
                   <span>组织管理</span>
                   <svg class="ud-arrow" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -690,6 +689,311 @@
               </div>
             </div>
           </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ 组织管理页（点击头像下拉「组织管理」进入） ============ -->
+    <div class="org-page" id="org-page" hidden>
+      <aside class="sidebar org-sidebar">
+        <div class="org-menu">
+          <!-- 企业信息 -->
+          <div class="org-menu-link active" data-org-tab="enterprise">
+            <svg class="menu-ico" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.2" />
+              <path d="M8 7.4v3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              <circle cx="8" cy="5.1" r="0.85" fill="currentColor" />
+            </svg>
+            <span>企业信息</span>
+          </div>
+
+          <!-- 组织管理（可折叠分组） -->
+          <div class="org-menu-group is-expanded" id="org-menu-group">
+            <div class="org-menu-group-hd" id="org-group-toggle">
+              <svg class="menu-ico" viewBox="0 0 16 16" fill="none">
+                <circle cx="6" cy="5.2" r="2.4" stroke="currentColor" stroke-width="1.2" />
+                <path d="M1.8 13.5c0-2.3 1.9-3.9 4.2-3.9s4.2 1.6 4.2 3.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                <path d="M10.4 3.2a2.4 2.4 0 010 4.4M12 9.9c1.3.5 2.2 1.8 2.2 3.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+              </svg>
+              <span>组织管理</span>
+              <svg class="org-menu-arrow" viewBox="0 0 12 12" fill="none">
+                <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="org-submenu" id="org-submenu">
+              <div class="org-submenu-item" data-org-tab="member">成员管理</div>
+              <div class="org-submenu-item" data-org-tab="role" hidden style="display:none">角色管理</div>
+              <div class="org-submenu-item" data-org-tab="org">组织机构</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content org-main">
+        <div class="page-title-bar org-title-bar">
+          <h1 class="page-title org-page-title" id="org-page-title">企业信息</h1>
+        </div>
+
+        <div class="content-body org-body">
+          <!-- ===== Tab：企业信息 ===== -->
+          <section class="org-card" data-org-panel="enterprise" id="org-ent-card">
+            <h2 class="org-card-hd">
+              <span>企业信息</span>
+              <button class="btn-default org-ent-edit" id="org-ent-edit" type="button">
+                <svg viewBox="0 0 14 14" fill="none">
+                  <path d="M8.6 2.4l3 3L5 12H2v-3l6.6-6.6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+                </svg>
+                编辑
+              </button>
+            </h2>
+            <div class="org-form">
+              <div class="org-form-row">
+                <div class="org-form-label">企业Logo：</div>
+                <div class="org-form-ctl">
+                  <div class="org-logo-box" id="org-logo-box" title="企业Logo">
+                    <img class="org-logo-img" id="org-logo-img" alt="企业Logo" hidden>
+                    <div class="org-logo-placeholder" id="org-logo-placeholder">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.4" />
+                        <circle cx="9" cy="10" r="1.8" stroke="currentColor" stroke-width="1.3" />
+                        <path d="M4 18l5-5 3.5 3.5L16 13l4 4" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                      </svg>
+                      <span>暂无Logo</span>
+                    </div>
+                    <div class="org-logo-mask" id="org-logo-mask">
+                      <svg viewBox="0 0 16 16" fill="none">
+                        <path d="M8 11V3M4.5 6.5L8 3l3.5 3.5M2.5 13h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span>上传Logo</span>
+                    </div>
+                  </div>
+                  <input type="file" id="org-logo-file" accept="image/png,image/jpeg,image/svg+xml" hidden>
+                  <p class="form-hint org-edit-only" style="margin-top:8px">支持 PNG、JPG、SVG 格式，大小不超过 2MB，建议尺寸 200×200 像素。</p>
+                  <button class="btn-link org-logo-remove org-edit-only" id="org-logo-remove" type="button" hidden>移除Logo</button>
+                </div>
+              </div>
+              <div class="org-form-row">
+                <div class="org-form-label"><span class="org-req org-edit-only">*</span>企业名称：</div>
+                <div class="org-form-ctl">
+                  <input class="org-input" id="org-ent-name" type="text" value="智汇云试用账号" maxlength="50" disabled aria-label="企业名称" placeholder="请输入企业名称">
+                  <div class="form-error" id="org-ent-name-error" hidden></div>
+                </div>
+              </div>
+              <div class="org-form-row">
+                <div class="org-form-label">企业地址：</div>
+                <div class="org-form-ctl org-form-ctl-inline">
+                  <span class="org-static" id="org-addr">https://id.idaas.360.cn/sso/tenant/726165236704346112/701574948728078336/login</span>
+                  <button class="org-copy" id="org-copy-btn" type="button" aria-label="复制企业地址">
+                    <svg viewBox="0 0 14 14" fill="none">
+                      <rect x="1.5" y="1.5" width="8" height="8" rx="1.2" stroke="currentColor" stroke-width="1.1" />
+                      <path d="M4.5 12.5h7a1 1 0 001-1v-7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="org-form-row">
+                <div class="org-form-label">企业描述：</div>
+                <div class="org-form-ctl">
+                  <textarea class="org-input org-textarea" id="org-ent-desc" rows="4" maxlength="200" disabled aria-label="企业描述" placeholder="请输入企业描述">卢京宝</textarea>
+                  <div class="org-count org-edit-only"><span id="org-ent-desc-count">0</span>/200</div>
+                </div>
+              </div>
+              <div class="org-form-row org-form-actions org-edit-only">
+                <div class="org-form-label"></div>
+                <div class="org-form-ctl">
+                  <button class="btn-primary" id="org-ent-save" type="button">保存</button>
+                  <button class="btn-default" id="org-ent-cancel" type="button">取消</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== Tab：成员管理 ===== -->
+          <section class="org-card" data-org-panel="member" hidden>
+            <div class="org-toolbar org-member-toolbar">
+              <button class="btn-primary org-toolbar-btn" id="org-member-add" type="button">添加成员</button>
+              <div class="search-box org-member-search-box">
+                <input type="text" id="org-member-search" placeholder="成员ID、姓名、用户名、手机号、邮箱" aria-label="成员ID、姓名、用户名、手机号、邮箱">
+                <button class="search-btn" id="org-member-search-btn" type="button" aria-label="搜索">
+                  <svg viewBox="0 0 16 16" fill="none">
+                    <circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.3" />
+                    <path d="M10.5 10.5l3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table org-table">
+                <colgroup>
+                  <col style="width:150px">
+                  <col style="width:160px">
+                  <col style="width:140px">
+                  <col style="width:200px">
+                  <col style="width:140px">
+                  <col style="width:130px">
+                  <col style="width:120px">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>成员ID</th>
+                    <th>姓名</th>
+                    <th>用户名</th>
+                    <th>邮箱</th>
+                    <th>手机号</th>
+                    <th>用户来源</th>
+                    <th class="col-num">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="org-member-tbody"></tbody>
+              </table>
+              <div class="empty-tip" id="org-member-empty" hidden>暂无匹配的成员</div>
+            </div>
+            <div class="pagination">
+              <div class="page-summary">共 <span class="num" id="org-member-total">0</span> 条记录</div>
+            </div>
+          </section>
+
+          <!-- ===== Tab：角色管理 ===== -->
+          <section class="org-card" data-org-panel="role" hidden>
+            <div class="org-toolbar">
+              <div class="search-box">
+                <input type="text" id="org-role-search" placeholder="请输入角色名称搜索" aria-label="请输入角色名称搜索">
+                <button class="search-btn" id="org-role-search-btn" type="button" aria-label="搜索">
+                  <svg viewBox="0 0 16 16" fill="none">
+                    <circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.3" />
+                    <path d="M10.5 10.5l3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table org-table">
+                <colgroup>
+                  <col style="width:30%">
+                  <col style="width:50%">
+                  <col style="width:20%">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>角色名称</th>
+                    <th>描述</th>
+                    <th>类型</th>
+                  </tr>
+                </thead>
+                <tbody id="org-role-tbody"></tbody>
+              </table>
+              <div class="empty-tip" id="org-role-empty" hidden>暂无匹配的角色</div>
+            </div>
+            <div class="pagination">
+              <div class="page-summary">共 <span class="num" id="org-role-total">0</span> 条记录</div>
+            </div>
+          </section>
+
+          <!-- ===== Tab：组织机构 ===== -->
+          <section class="org-card org-card-org" data-org-panel="org" hidden>
+            <div class="org-split">
+              <div class="org-tree-pane">
+                <div class="org-tree-hd">
+                  <svg class="org-tree-hd-ico" viewBox="0 0 18 18" fill="none">
+                    <rect x="6.5" y="1.8" width="5" height="4.2" rx="0.6" stroke="currentColor" stroke-width="1.3" />
+                    <rect x="1.8" y="12" width="5" height="4.2" rx="0.6" stroke="currentColor" stroke-width="1.3" />
+                    <rect x="11.2" y="12" width="5" height="4.2" rx="0.6" stroke="currentColor" stroke-width="1.3" />
+                    <path d="M9 6v3M4.3 12V9h9.4v3" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                  </svg>
+                  <span>组织名称</span>
+                </div>
+                <div class="org-tree-search">
+                  <div class="org-tree-search-box">
+                    <input type="text" id="org-tree-search" placeholder="组织、姓名、用户名..." aria-label="搜索组织、姓名、用户名">
+                    <button type="button" class="org-tree-search-btn" id="org-tree-search-btn" aria-label="搜索">
+                      <svg viewBox="0 0 16 16" fill="none">
+                        <circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.3" />
+                        <path d="M10.5 10.5l3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                      </svg>
+                    </button>
+                  </div>
+                  <button type="button" class="org-tree-add" id="org-dept-add" aria-label="新建组织" title="新建组织">
+                    <svg viewBox="0 0 16 16" fill="none"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+                  </button>
+                </div>
+                <div class="org-tree" id="org-tree"></div>
+                <div class="org-tree-menu" id="org-tree-menu" hidden>
+                  <div class="org-tree-menu-item" data-dept-act="member">添加成员</div>
+                  <div class="org-tree-menu-item" data-dept-act="add">添加子组织</div>
+                  <div class="org-tree-menu-item" data-dept-act="edit">编辑组织</div>
+                  <div class="org-tree-menu-item" data-dept-act="del">删除</div>
+                </div>
+              </div>
+              <div class="org-tree-body">
+                <div class="org-dept-hd">
+                  <div class="org-tree-crumb" id="org-tree-crumb">智汇云试用账号</div>
+                  <div class="org-dept-acts">
+                    <button type="button" class="org-link-btn" id="org-dept-remove" disabled>
+                      <svg viewBox="0 0 16 16" fill="none"><path d="M2.5 4h11M6 4V2.6h4V4M3.8 4l.7 9.4h7l.7-9.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                      移除成员
+                    </button>
+                    <button type="button" class="org-link-btn is-primary" id="org-dept-add-member">
+                      <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2" /><path d="M8 5.2v5.6M5.2 8h5.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" /></svg>
+                      添加成员
+                    </button>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table org-table org-table-org">
+                    <colgroup>
+                      <col style="width:44px">
+                      <col style="width:110px">
+                      <col style="width:100px">
+                      <col style="width:130px">
+                      <col style="width:180px">
+                      <col style="width:130px">
+                      <col style="width:90px">
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th class="col-check">
+                          <label class="chk">
+                            <input type="checkbox" id="org-tree-check-all" aria-label="全选当前页">
+                            <span class="chk-box"></span>
+                          </label>
+                        </th>
+                        <th>成员(ID)</th>
+                        <th>姓名</th>
+                        <th>用户名</th>
+                        <th>邮箱</th>
+                        <th>手机号</th>
+                        <th class="col-num">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="org-tree-tbody"></tbody>
+                  </table>
+                  <div class="empty-tip" id="org-tree-empty" hidden>该组织下暂无成员</div>
+                </div>
+                <div class="pagination org-tree-pagination">
+                  <div class="page-summary">总共 <span id="org-tree-total">0</span> 条</div>
+                  <div class="page-controls">
+                    <button class="page-btn nav" type="button" disabled aria-label="上一页">
+                      <svg viewBox="0 0 12 12" fill="none"><path d="M7.5 2L3.5 6l4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    </button>
+                    <div class="pager"><button class="page-btn active" type="button">1</button></div>
+                    <button class="page-btn nav" type="button" disabled aria-label="下一页">
+                      <svg viewBox="0 0 12 12" fill="none"><path d="M4.5 2l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    </button>
+                    <div class="page-size">
+                      <select aria-label="每页条数">
+                        <option value="10">10 条/页</option>
+                        <option value="20">20 条/页</option>
+                        <option value="50">50 条/页</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div class="org-row-menu" id="org-row-menu" hidden>
+                  <div class="org-tree-menu-item" data-row-act="remove">移除成员</div>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       </main>
     </div>
@@ -1304,6 +1608,198 @@
       </div>
     </div>
 
+    <!-- ============ 组织管理：添加成员弹窗 ============ -->
+    <div class="modal-mask" id="om-create-mask" hidden>
+      <div class="modal modal-om modal-om-add" role="dialog" aria-label="添加成员">
+        <div class="modal-header">
+          <span class="modal-title">添加成员</span>
+          <button class="drawer-close" data-om-close="om-create-mask" type="button" aria-label="关闭">
+            <svg viewBox="0 0 14 14" fill="none">
+              <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-row">
+            <label class="form-label" for="om-source">用户来源</label>
+            <div class="select-box form-control">
+              <select id="om-source">
+                <option value="360用户中心" selected>360用户中心</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label required" for="om-phone">注册手机号</label>
+            <div class="form-control"><input type="tel" id="om-phone" class="form-input" maxlength="11" placeholder="请输入注册手机号"></div>
+          </div>
+          <div class="form-error" id="om-phone-error" hidden></div>
+          <div class="form-row">
+            <label class="form-label" for="om-name">姓名</label>
+            <div class="form-control"><input type="text" id="om-name" class="form-input" maxlength="20" placeholder="请输入姓名"></div>
+          </div>
+          <div class="form-error" id="om-name-error" hidden></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-default" data-om-close="om-create-mask" type="button">取消</button>
+          <button class="btn-primary" id="om-create-ok" type="button">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 组织管理：邀请成员弹窗 ============ -->
+    <div class="modal-mask" id="om-invite-mask" hidden>
+      <div class="modal modal-om" role="dialog" aria-label="邀请成员">
+        <div class="modal-header">
+          <span class="modal-title">邀请成员</span>
+          <button class="drawer-close" data-om-close="om-invite-mask" type="button" aria-label="关闭">
+            <svg viewBox="0 0 14 14" fill="none">
+              <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-desc">将邀请链接发送给成员，成员通过链接完成注册后自动加入企业。</p>
+          <div class="form-row">
+            <label class="form-label" for="om-invite-dept">加入组织</label>
+            <div class="select-box form-control"><select id="om-invite-dept"></select></div>
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="om-invite-expire">有效期</label>
+            <div class="select-box form-control">
+              <select id="om-invite-expire">
+                <option value="1">1 天</option>
+                <option value="7" selected>7 天</option>
+                <option value="30">30 天</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <span class="form-label">邀请链接</span>
+            <div class="form-control om-invite-link-ctl">
+              <input type="text" id="om-invite-link" class="form-input" readonly>
+              <button class="btn-default" id="om-invite-copy" type="button">复制</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-default" data-om-close="om-invite-mask" type="button">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 组织管理：批量导入弹窗 ============ -->
+    <div class="modal-mask" id="om-import-mask" hidden>
+      <div class="modal modal-om modal-om-import" role="dialog" aria-label="批量导入">
+        <div class="modal-header">
+          <span class="modal-title">批量导入</span>
+          <button class="drawer-close" data-om-close="om-import-mask" type="button" aria-label="关闭">
+            <svg viewBox="0 0 14 14" fill="none">
+              <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="om-imp-row">
+            <span class="om-imp-label">下载导入模板：</span>
+            <div class="om-imp-ctl om-imp-tpl">
+              <button class="btn-default om-tpl-btn" id="om-tpl-download" type="button">
+                <svg viewBox="0 0 16 16" fill="none" width="14" height="14">
+                  <path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M2.5 13h11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                下载Excel模版
+              </button>
+              <span class="om-imp-tip">根据提示信息完善表格内容</span>
+            </div>
+          </div>
+          <div class="om-imp-row">
+            <span class="om-imp-label">上传表格：</span>
+            <div class="om-imp-ctl">
+              <div class="om-drop" id="om-drop" tabindex="0" role="button" aria-label="选择文件">
+                <svg class="om-xls-ico" viewBox="0 0 32 40" fill="none">
+                  <path d="M3 0h19l10 10v27a3 3 0 01-3 3H3a3 3 0 01-3-3V3a3 3 0 013-3z" fill="#3D7BFA" />
+                  <path d="M22 0l10 10h-7a3 3 0 01-3-3V0z" fill="#9DBDFF" />
+                  <path d="M10.5 18l11 13M21.5 18l-11 13" stroke="#fff" stroke-width="2.6" stroke-linecap="round" />
+                </svg>
+                <div class="om-drop-text">点击或将文件拖拽到这里上传</div>
+                <div class="form-hint">编辑模版后上传, 仅支持扩展名 .xls</div>
+              </div>
+              <input type="file" id="om-import-file" accept=".xls" hidden>
+              <div class="om-file" id="om-file" hidden>
+                <svg viewBox="0 0 16 16" fill="none" width="14" height="14">
+                  <path d="M3.5 1.5h6l3 3v10h-9v-13z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+                  <path d="M9.5 1.5v3h3" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+                </svg>
+                <span class="om-file-name" id="om-file-name"></span>
+                <button class="btn-link" id="om-file-remove" type="button">删除</button>
+              </div>
+              <div class="form-error" id="om-import-error" hidden></div>
+            </div>
+          </div>
+          <div class="om-imp-actions">
+            <button class="btn-primary" id="om-import-ok" type="button">导 入</button>
+            <button class="btn-default" data-om-close="om-import-mask" type="button">取 消</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 组织机构：新建 / 编辑组织弹窗 ============ -->
+    <div class="modal-mask" id="od-form-mask" hidden>
+      <div class="modal modal-om modal-om-add modal-od" role="dialog" aria-label="新建组织">
+        <div class="modal-header">
+          <span class="modal-title" id="od-form-title">新建组织</span>
+          <button class="drawer-close" data-om-close="od-form-mask" type="button" aria-label="关闭">
+            <svg viewBox="0 0 14 14" fill="none">
+              <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-row">
+            <label class="form-label required" for="od-parent">上级组织</label>
+            <div class="select-box form-control">
+              <select id="od-parent" disabled></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label required" for="od-name" id="od-name-label">新组织名</label>
+            <div class="form-control"><input type="text" id="od-name" class="form-input" maxlength="30"></div>
+          </div>
+          <div class="form-error" id="od-name-error" hidden></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-default" data-om-close="od-form-mask" type="button">取消</button>
+          <button class="btn-primary" id="od-form-ok" type="button">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 组织机构：添加成员弹窗（已在组织内的成员不可选） ============ -->
+    <div class="modal-mask" id="od-leader-mask" hidden>
+      <div class="modal modal-om modal-od-leader" role="dialog" aria-label="添加成员">
+        <div class="modal-header">
+          <span class="modal-title">添加成员</span>
+          <button class="drawer-close" data-om-close="od-leader-mask" type="button" aria-label="关闭">
+            <svg viewBox="0 0 14 14" fill="none">
+              <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-desc">组织：<b id="od-leader-dept"></b>　可选择多名企业成员加入该组织（已在该组织内的成员不可选）。</p>
+          <div class="od-leader-search">
+            <input type="text" id="od-leader-search" class="form-input" placeholder="搜索姓名 / 用户名 / 成员ID">
+          </div>
+          <div class="od-leader-list" id="od-leader-list"></div>
+          <div class="od-leader-picked">已选 <b id="od-leader-count">0</b> 人</div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-default" data-om-close="od-leader-mask" type="button">取消</button>
+          <button class="btn-primary" id="od-leader-ok" type="button">确定</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ============ 通用确认弹窗（移除标签 / 批量设置标签二次确认 / 操作提示） ============ -->
     <div class="modal-mask" id="confirm-mask" hidden>
       <div class="modal modal-confirm" role="dialog" aria-label="操作确认">
@@ -1562,7 +2058,7 @@
     </section>
   </div>
 
-  <script src="app.js?v=20261109a"></script>
+  <script src="app.js?v=20261116a"></script>
 </body>
 
 </html>

@@ -3816,3 +3816,820 @@ body.apd-open .apd-drawer {
 .awb-table td.awb-appid { white-space: normal; }
 .awb-guide-bd { min-width: 0; }
 .awb-step-d { line-height: 1.6; }
+
+/* ==========================================================
+   组织管理页（头像下拉「组织管理」进入）
+   仅保留：企业信息 / 成员管理 / 角色管理 / 组织机构
+   ========================================================== */
+.org-page {
+  position: fixed;
+  inset: 50px 0 0 50px;  /* 保留左侧图标栏 */
+  display: flex;
+  background: var(--background-color);
+  z-index: 95;
+}
+
+.org-page[hidden] { display: none; }
+
+.org-page .main-content {
+  overflow: hidden;
+}
+
+.org-page .page-title-bar {
+  border-bottom: 1px solid var(--border-light);
+}
+
+.org-page .page-title {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* ---------- 侧边菜单 ---------- */
+.org-menu {
+  flex: 1;
+  overflow-y: auto;
+  padding-top: var(--spacing-xs);
+  padding-bottom: var(--spacing-lg);
+}
+
+.org-menu-link,
+.org-menu-group-hd {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 var(--spacing-lg);
+  font-size: 14px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.org-menu-link:hover,
+.org-menu-group-hd:hover { background: #F5F7FA; }
+
+.org-menu-link.active {
+  background: var(--primary-color);
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+.org-menu-link .menu-ico,
+.org-menu-group-hd .menu-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.org-menu-link.active .menu-ico { color: #FFFFFF; }
+
+.org-menu-arrow {
+  margin-left: auto;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--text-tertiary);
+  transition: transform 0.2s ease;
+}
+
+.org-menu-group.is-expanded .org-menu-arrow { transform: rotate(180deg); }
+
+.org-submenu { display: none; }
+.org-menu-group.is-expanded .org-submenu { display: block; }
+
+.org-submenu-item {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--spacing-lg) 0 42px;
+  font-size: 14px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.org-submenu-item:hover { background: #F5F7FA; }
+
+.org-submenu-item.active {
+  background: var(--primary-color);
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+/* ---------- 内容卡片 ---------- */
+.org-card {
+  background: var(--card-background);
+  border-radius: var(--border-radius-md);
+  min-height: 420px;
+}
+
+.org-card[hidden] { display: none; }
+
+.org-card-hd {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--spacing-xxl);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-light);
+}
+
+/* ---------- 企业信息表单 ---------- */
+.org-form {
+  padding: 32px var(--spacing-xxl) 40px;
+}
+
+.org-form-row {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-xl);
+}
+
+.org-form-label {
+  flex: 0 0 108px;
+  padding-top: 7px;
+  font-size: 14px;
+  color: var(--text-primary);
+  text-align: right;
+  padding-right: var(--spacing-md);
+}
+
+.org-form-ctl {
+  flex: 1;
+  min-width: 0;
+  max-width: 560px;
+}
+
+.org-form-ctl-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding-top: 7px;
+}
+
+.org-logo-box {
+  width: 100px;
+  height: 100px;
+  border: 1px dashed var(--border-color);
+  border-radius: var(--border-radius-md);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.org-logo-box:hover { border-color: var(--primary-color); }
+
+.org-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--spacing-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text-primary);
+  background: var(--bg-gray);
+}
+
+.org-input:disabled {
+  background: #F5F7FA;
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+.org-textarea {
+  height: auto;
+  padding: var(--spacing-sm) var(--spacing-md);
+  line-height: 1.6;
+  resize: none;
+}
+
+.org-static {
+  font-size: 14px;
+  color: var(--text-primary);
+  word-break: break-all;
+}
+
+.org-copy {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.org-copy svg { width: 14px; height: 14px; }
+.org-copy:hover { color: var(--primary-color); }
+
+/* ---------- 列表工具条 ---------- */
+.org-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xl) var(--spacing-xl) var(--spacing-lg);
+}
+
+.org-toolbar .btn-primary { margin-left: auto; }
+
+.org-toolbar-btn {
+  height: 32px;
+  padding: 0 var(--spacing-lg);
+  font-size: 14px;
+}
+
+/* 组织管理的表格列多且内容长：
+   通用 .data-table 是 table-layout:fixed（列宽均分）会导致 nowrap 文字互相压盖，
+   这里用 <colgroup> 显式给列宽，长文本列超出用省略号，表格整体兜底最小宽度并横向滚动 */
+#org-page .org-table th,
+#org-page .org-table td {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#org-page .org-table { min-width: 1080px; }
+/* 组织机构为「左树右表」布局，右表可用宽度更小，兜底值需相应降低 */
+#org-page .org-table-org { min-width: 760px; }
+
+/* 操作列不参与省略，保证按钮完整可见 */
+#org-page .org-table th.col-num,
+#org-page .org-table td.col-num {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.org-card .pagination {
+  border-top: none;
+  padding: var(--spacing-lg) var(--spacing-xl);
+}
+
+.org-card .table-wrap {
+  padding: 0 var(--spacing-xl);
+  overflow-x: auto;
+}
+
+.org-card .empty-tip {
+  padding: 48px 0;
+}
+
+/* ---------- 组织机构：左树右表 ---------- */
+.org-split {
+  display: flex;
+  min-height: 520px;
+}
+
+.org-tree-pane {
+  position: relative;
+  width: 264px;
+  flex: 0 0 264px;
+  padding: 0 var(--spacing-lg) var(--spacing-lg) 10px;
+  border-right: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+}
+
+.org-tree-hd {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.org-tree-hd-ico { width: 18px; height: 18px; color: var(--primary-color); flex: none; }
+
+/* 搜索 + 新建部门 */
+.org-tree-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--spacing-md);
+}
+
+.org-tree-search-box {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  height: 32px;
+  border: 1px solid var(--border-color, #DCDFE6);
+  border-radius: 2px;
+  transition: border-color 0.2s ease;
+}
+
+.org-tree-search-box:focus-within { border-color: var(--primary-color); }
+
+.org-tree-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 0 10px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text-primary);
+  background: transparent;
+}
+
+.org-tree-search-box input::placeholder { color: var(--text-tertiary); }
+
+.org-tree-search-btn {
+  width: 32px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-left: 1px solid var(--border-color, #DCDFE6);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.org-tree-search-btn svg { width: 15px; height: 15px; }
+.org-tree-search-btn:hover { color: var(--primary-color); }
+
+.org-tree-add {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.org-tree-add svg { width: 16px; height: 16px; }
+.org-tree-add:hover { color: var(--primary-color); }
+
+.org-tree {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.org-tree-empty {
+  padding: 24px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.org-tree-node {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 8px;
+  font-size: 14px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.org-tree-node.is-root { font-weight: 600; }
+.org-tree-node:hover { background: #F5F7FA; }
+.org-tree-node.active,
+.org-tree-node.active:hover { background: #EDF3FF; }
+
+.org-tree-toggler {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  transition: transform 0.2s ease;
+}
+
+.org-tree-toggler svg { width: 9px; height: 9px; }
+.org-tree-node.is-open .org-tree-toggler { transform: rotate(90deg); }
+.org-tree-toggler.is-leaf { visibility: hidden; }
+
+.org-tree-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 节点「⋮」更多：悬停 / 选中 / 菜单打开时显示 */
+.org-tree-more {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  color: var(--text-secondary);
+  visibility: hidden;
+}
+
+.org-tree-more svg { width: 14px; height: 14px; }
+.org-tree-more:hover { color: var(--primary-color); background: rgba(0, 0, 0, 0.04); }
+.org-tree-node:hover .org-tree-more,
+.org-tree-node.active .org-tree-more,
+.org-tree-node.menu-open .org-tree-more { visibility: visible; }
+
+/* 下拉浮层（部门更多 / 行操作） */
+.org-tree-menu,
+.org-row-menu {
+  position: absolute;
+  z-index: 20;
+  min-width: 112px;
+  padding: 4px 0;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.org-tree-menu[hidden],
+.org-row-menu[hidden] { display: none; }
+
+.org-tree-menu-item {
+  height: 32px;
+  line-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.org-tree-menu-item:hover { background: #F5F7FA; color: var(--primary-color); }
+.org-tree-menu-item.is-disabled,
+.org-tree-menu-item.is-disabled:hover {
+  background: transparent;
+  color: var(--text-disabled, #C0C4CC);
+  cursor: not-allowed;
+}
+
+.org-tree-body {
+  position: relative;
+  flex: 1;
+  min-width: 0; /* 允许右表在极窄时横向滚动，而不是撑破卡片 */
+  display: flex;
+  flex-direction: column;
+}
+
+/* 右侧：部门名 + 批量操作 */
+.org-dept-hd {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-lg);
+  padding: 0 var(--spacing-xl);
+}
+
+.org-tree-crumb {
+  flex: 1 1 auto;
+  min-width: 5em; /* 窄屏下保证部门名不被批量操作按钮挤没 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.org-dept-acts {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xl);
+  flex: none;
+}
+
+.org-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.org-link-btn svg { width: 16px; height: 16px; }
+.org-link-btn:hover:not(:disabled) { color: var(--primary-color); }
+.org-link-btn.is-primary { color: var(--primary-color); }
+.org-link-btn:disabled { color: var(--text-disabled, #C0C4CC); cursor: not-allowed; }
+
+.org-table-org th { background: #F7F8FA; }
+#org-page .org-table-org th.col-check,
+#org-page .org-table-org td.col-check { overflow: visible; text-overflow: clip; }
+
+/* 行内「操作 ∨」 */
+.org-row-op {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--primary-color);
+  text-decoration: none;
+}
+
+.org-row-op svg { width: 12px; height: 12px; }
+
+.org-tree-pagination { justify-content: flex-end; gap: var(--spacing-lg); }
+
+/* 角色/成员表内操作链接 */
+.org-row-action {
+  color: var(--primary-color);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.org-row-action:hover { text-decoration: underline; }
+
+.org-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+}
+
+/* 成员列表：企业拥有者标识与不可移除状态 */
+.org-owner-tag {
+  display: inline-block;
+  margin-left: 6px;
+  height: 18px;
+  line-height: 16px;
+  padding: 0 5px;
+  border: 1px solid #FFD591;
+  border-radius: 2px;
+  background: #FFF7E6;
+  color: #D46B08;
+  font-size: 12px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.org-row-action.is-disabled {
+  color: var(--text-disabled, #C0C4CC);
+  cursor: not-allowed;
+}
+
+.org-row-action.is-disabled:hover { text-decoration: none; }
+
+.org-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.org-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success-color);
+}
+
+.org-status.is-off::before { background: var(--text-tertiary); }
+
+/* ==========================================================
+   组织管理 · 企业信息编辑态
+   ========================================================== */
+.org-card-hd { justify-content: space-between; }
+.org-ent-edit { height: 28px; padding: 0 12px; font-weight: 400; }
+.org-ent-edit[hidden] { display: none; }
+
+#org-ent-card:not(.is-editing) .org-edit-only { display: none !important; }
+.org-req { color: var(--error-color); margin-right: 2px; }
+
+.org-input { outline: none; transition: border-color 0.2s ease; }
+.org-input:not(:disabled) { background: var(--card-background); }
+.org-input:not(:disabled):focus { border-color: var(--primary-color); }
+.org-input.is-error,
+.form-input.is-error { border-color: var(--error-color); }
+.org-input::placeholder { color: var(--text-tertiary); }
+.org-form-ctl .form-error { margin-bottom: 0; }
+
+.org-count {
+  margin-top: 4px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.org-form-actions { margin-bottom: 0; }
+.org-form-actions .org-form-ctl { display: flex; gap: var(--spacing-sm); }
+.org-form-actions .btn-primary { margin-left: 0; }
+
+/* Logo */
+.org-logo-box {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  background: #FAFBFC;
+}
+#org-ent-card:not(.is-editing) .org-logo-box:hover { border-color: var(--border-color); }
+#org-ent-card.is-editing .org-logo-box { cursor: pointer; }
+.org-logo-img { width: 100%; height: 100%; object-fit: contain; }
+.org-logo-img[hidden] { display: none; }
+.org-logo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+.org-logo-placeholder svg { width: 28px; height: 28px; }
+.org-logo-placeholder[hidden] { display: none; }
+.org-logo-mask {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 12px;
+}
+.org-logo-mask svg { width: 18px; height: 18px; }
+#org-ent-card.is-editing .org-logo-box:hover .org-logo-mask { display: flex; }
+.org-logo-remove { margin-top: 4px; padding: 0; }
+.org-logo-remove[hidden] { display: none !important; }
+
+/* ==========================================================
+   组织管理 · 成员管理工具栏（添加成员 / 批量导入）
+   ========================================================== */
+.org-member-toolbar { gap: var(--spacing-lg); }
+.org-member-toolbar .btn-primary { margin-left: 0; }
+.org-member-search-box { width: 280px; }
+
+/* ---------- 成员弹窗 ---------- */
+.modal-om { width: 520px; }
+.modal-om .form-label { width: 64px; white-space: nowrap; }
+.modal-om .form-error { margin: -8px 0 8px 76px; }
+.om-invite-link-ctl { display: flex; gap: 8px; }
+.om-invite-link-ctl .form-input { background: #F5F7FA; color: var(--text-secondary); }
+
+/* 添加成员 */
+.modal-om-add .form-label { width: 84px; text-align: right; }
+.modal-om-add .form-label::after { content: '：'; }
+.modal-om-add .form-error { margin-left: 96px; }
+/* 编辑成员：用户来源、手机号置灰不可编辑 */
+.modal-om-add .form-input:disabled { background: #F5F7FA; color: var(--text-secondary); cursor: not-allowed; }
+
+/* 角色列表：描述过长省略 */
+.org-role-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 批量导入 */
+.modal-om-import { width: 600px; }
+
+/* ---------- 组织机构：新建/编辑部门弹窗 ---------- */
+.modal-od { width: 520px; }
+.modal-od .form-label { width: 84px; text-align: right; white-space: nowrap; }
+.modal-od .form-label::after { content: '：'; }
+.modal-od .form-error { margin: -8px 0 8px 96px; }
+.modal-od .select-box select:disabled { background: #F5F7FA; color: var(--text-secondary); cursor: not-allowed; }
+.modal-od .form-input.is-error { border-color: var(--error-color); }
+
+/* ---------- 组织机构：设置部门负责人弹窗 ---------- */
+.modal-od-leader { width: 520px; }
+.od-leader-search { margin-bottom: 8px; }
+.od-leader-list {
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+}
+.od-leader-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--text-primary);
+  cursor: pointer;
+  border-bottom: 1px solid var(--border-light);
+}
+.od-leader-item:last-child { border-bottom: none; }
+.od-leader-item:hover { background: #F5F7FA; }
+.od-leader-item.is-disabled,
+.od-leader-item.is-disabled:hover {
+  background: transparent;
+  color: var(--text-disabled, #C0C4CC);
+  cursor: not-allowed;
+}
+.od-leader-name { flex: none; }
+.od-leader-meta {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+.od-leader-tag {
+  flex: none;
+  padding: 0 6px;
+  height: 20px;
+  line-height: 20px;
+  border-radius: 2px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: #F0F2F5;
+}
+.od-leader-picked {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.od-leader-picked b { color: var(--primary-color); }
+.org-tree-menu-item[hidden] { display: none; }
+.om-imp-row { display: flex; align-items: flex-start; gap: 12px; }
+.om-imp-row + .om-imp-row { margin-top: 20px; }
+.om-imp-label {
+  flex: none;
+  width: 98px;
+  line-height: 36px;
+  text-align: right;
+  font-size: 14px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.om-imp-ctl { flex: 1; min-width: 0; }
+.om-imp-tpl { display: flex; align-items: center; gap: 12px; }
+.om-tpl-btn { display: inline-flex; align-items: center; gap: 6px; }
+.om-imp-tip { font-size: 14px; color: var(--text-secondary); }
+.om-imp-actions { display: flex; gap: 12px; margin: 24px 0 4px 98px; }
+.om-imp-actions .btn-primary,
+.om-imp-actions .btn-default { min-width: 80px; margin-left: 0; }
+
+.om-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 190px;
+  padding: 22px 16px;
+  border: 1px dashed var(--border-color);
+  border-radius: var(--border-radius-md);
+  background: #FAFBFC;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.om-drop .om-xls-ico { width: 32px; height: 40px; margin-bottom: 12px; }
+.om-drop:hover,
+.om-drop:focus,
+.om-drop.is-over { border-color: var(--primary-color); background: #F3F8FF; }
+.om-drop-text { font-size: 14px; color: var(--text-primary); }
+.om-drop[hidden] { display: none; }
+
+.om-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius-md);
+  background: #F5F7FA;
+  color: var(--text-secondary);
+}
+.om-file[hidden] { display: none; }
+.om-file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.om-file .btn-link { padding: 0; }
+
+#om-import-error { margin: 8px 0 0 0; }

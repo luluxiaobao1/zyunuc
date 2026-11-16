@@ -1153,6 +1153,901 @@
     profileApi.open = openProfile;
   }
 
+  /* ==========================================================
+     组织管理页（头像下拉「组织管理」进入）
+     侧边栏仅保留：企业信息 / 成员管理 / 角色管理 / 组织机构
+     ========================================================== */
+  // 成员数据（原型假数据）；owner: true 为当前企业拥有者（列表置顶、不可移除）
+  var ORG_MEMBERS = [
+    { uid: '1000001', name: '卢京宝', id: 'lujingbao', phone: '138****6621', mail: 'lujingbao@360.cn', dept: '数据平台部', role: '企业管理员', source: '360用户中心', on: true },
+    { uid: '1000002', name: '张一鸣', id: 'zhangyiming', phone: '139****3308', mail: 'zhangyiming@360.cn', dept: '数据平台部', role: '部门管理员', source: '360用户中心', on: true },
+    { uid: '1000003', name: '李思远', id: 'lisiyuan', phone: '137****1177', mail: 'lisiyuan@360.cn', dept: '数据平台部', role: '普通成员', source: '360用户中心', on: true },
+    { uid: '1000004', name: '王可欣', id: 'wangkesin', phone: '135****2045', mail: 'wangkexin@360.cn', dept: '协管平台部', role: '普通成员', source: '360用户中心', on: true },
+    { uid: '1000005', name: '陈沐白', id: 'chenmubai', phone: '186****8890', mail: 'chenmubai@360.cn', dept: '运维中心', role: '只读成员', source: '360用户中心', on: false },
+    { uid: '1000006', name: '赵清悦', id: 'zhaoqingyue', phone: '188****4412', mail: 'zhaoqingyue@360.cn', dept: '运维中心', role: '普通成员', source: '360用户中心', on: true },
+    { uid: '1000000', name: '周子航', id: 'zhouzihang', phone: '136****0518', mail: 'zhouzihang@360.cn', dept: '数据平台部', role: '企业管理员', source: '360用户中心', on: true, owner: true }
+  ];
+  var orgMemberSeq = 1000006;
+
+  // 角色数据（原型假数据）：均为系统角色，不支持新建
+  var ORG_ROLES = [
+    { name: '拥有者', key: 'owner', type: '系统角色', desc: '租户的拥有者，用户创建租户时自动成为拥有者。' },
+    { name: '结算单元管理员', key: 'unit_admin', type: '系统角色', desc: '结算单元管理员。' },
+    { name: '管理员', key: 'tenant_admin', type: '系统角色', desc: '由租户拥有者指定的租户管理员。' },
+    { name: '部门负责人', key: 'dept_leader', type: '系统角色', desc: '部门的负责人。' },
+    { name: '系统管理员', key: 'sys_admin', type: '系统角色', desc: '系统管理员，有全部部门管理权限' },
+    { name: '人事负责人', key: 'hr_leader', type: '系统角色', desc: '人事负责人' },
+    { name: '财务负责人', key: 'finance_leader', type: '系统角色', desc: '财务负责人' }
+  ];
+
+  // 组织架构树（原型假数据）；members 为该组织的直属成员 uid（根节点同样可直接添加成员）
+  var ORG_TREE = {
+    id: 'root', name: '智汇云试用账号', members: ['1000000', '1000001'], children: [
+      {
+        id: 'd1', name: '数据平台部', members: ['1000001', '1000002', '1000003'], children: [
+          { id: 'd11', name: '数据研发组', members: ['1000003'], children: [] },
+          // units：该组织关联的结算单元数量（关联后不支持删除）
+          { id: 'd12', name: '数据分析组', members: [], children: [], units: 1 }
+        ]
+      },
+      {
+        id: 'd2', name: '协管平台部', members: ['1000004'], children: [
+          { id: 'd21', name: '平台架构组', members: [], children: [] }
+        ]
+      },
+      { id: 'd3', name: '运维中心', members: ['1000005', '1000006'], children: [] }
+    ]
+  };
+  // 按组织名称将成员加入对应组织（找不到时加入根组织）
+  function addMemberToOrgByName(uid, orgName) {
+    var target = null;
+    (function walk(n) {
+      if (target) return;
+      if (n.name === orgName) { target = n; return; }
+      (n.children || []).forEach(walk);
+    })(ORG_TREE);
+    target = target || ORG_TREE;
+    target.members = target.members || [];
+    if (target.members.indexOf(uid) < 0) target.members.unshift(uid);
+  }
+
+  function initOrgPage() {
+    var page = $('org-page');
+    var entry = $('ud-org');
+    var dashPage = $('dashboard-page');
+    var profilePage = $('profile-page');
+    if (!page || !entry) return;
+
+    var titleMap = { enterprise: '企业信息', member: '成员管理', role: '角色管理', org: '组织机构' };
+
+    /* ---------- Tab 切换 ---------- */
+    function switchOrgTab(key) {
+      if (!titleMap[key]) key = 'enterprise';
+      page.querySelectorAll('[data-org-tab]').forEach(function (n) {
+        n.classList.toggle('active', n.getAttribute('data-org-tab') === key);
+      });
+      page.querySelectorAll('[data-org-panel]').forEach(function (p) {
+        p.hidden = p.getAttribute('data-org-panel') !== key;
+      });
+      $('org-page-title').textContent = titleMap[key];
+      // 组织机构面板的右侧面包屑显示当前所选部门，由 renderDeptMembers 维护，
+      // 这里不覆盖，避免切回该 Tab 时显示成菜单名
+    }
+
+    page.querySelectorAll('[data-org-tab]').forEach(function (n) {
+      n.addEventListener('click', function () {
+        switchOrgTab(n.getAttribute('data-org-tab'));
+        // 点二级菜单时确保分组处于展开态
+        if (n.classList.contains('org-submenu-item')) {
+          $('org-menu-group').classList.add('is-expanded');
+        }
+      });
+    });
+
+    /* ---------- 组织管理分组折叠 ---------- */
+    $('org-group-toggle').addEventListener('click', function () {
+      $('org-menu-group').classList.toggle('is-expanded');
+    });
+
+    /* ---------- 打开页面 ---------- */
+    function openOrg(tabKey) {
+      // 收起总览页与个人信息页，避免多层叠加
+      if (dashPage && !dashPage.hidden) {
+        document.querySelectorAll('.nav-btn').forEach(function (b) {
+          if (b.textContent.indexOf('工作台总览') > -1) b.click();
+        });
+      }
+      if (profilePage) profilePage.hidden = true;
+      $('org-menu-group').classList.add('is-expanded');
+      switchOrgTab(typeof tabKey === 'string' ? tabKey : 'enterprise');
+      page.hidden = false;
+      // 失焦以收起 :hover / :focus-within 触发的头像下拉
+      if (document.activeElement) document.activeElement.blur();
+    }
+
+    entry.addEventListener('click', function (e) {
+      e.preventDefault();
+      openOrg();
+    });
+
+    // 点击顶部「工作台总览」或侧边菜单时离开组织管理页
+    document.querySelectorAll('.nav-btn:not(.rg-switch-btn), .menu-link[data-page]').forEach(function (n) {
+      n.addEventListener('click', function () { page.hidden = true; });
+    });
+
+    /* ---------- 企业信息：复制企业地址 ---------- */
+    $('org-copy-btn').addEventListener('click', function () {
+      var txt = $('org-addr').textContent.trim();
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (err) { /* 忽略，仅提示 */ }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(fallback);
+      } else {
+        fallback();
+      }
+      toast('企业地址已复制');
+    });
+
+    /* ---------- 企业信息：编辑 / 保存 / 取消 ---------- */
+    var entCard = $('org-ent-card');
+    var entName = $('org-ent-name');
+    var entDesc = $('org-ent-desc');
+    var logoImg = $('org-logo-img');
+    var entSaved = { name: entName.value, desc: entDesc.value, logo: '' };
+    var entDraftLogo = '';
+
+    function renderLogo(src) {
+      logoImg.hidden = !src;
+      if (src) logoImg.src = src; else logoImg.removeAttribute('src');
+      $('org-logo-placeholder').hidden = !!src;
+      $('org-logo-remove').hidden = !src;
+    }
+    function syncDescCount() { $('org-ent-desc-count').textContent = entDesc.value.length; }
+    function setEntEditing(on) {
+      entCard.classList.toggle('is-editing', on);
+      entName.disabled = !on;
+      entDesc.disabled = !on;
+      $('org-ent-edit').hidden = on;
+      $('org-ent-name-error').hidden = true;
+      entName.classList.remove('is-error');
+    }
+    function enterEntEdit() {
+      entDraftLogo = entSaved.logo;
+      setEntEditing(true);
+      syncDescCount();
+      entName.focus();
+    }
+    function cancelEntEdit() {
+      entName.value = entSaved.name;
+      entDesc.value = entSaved.desc;
+      entDraftLogo = entSaved.logo;
+      renderLogo(entSaved.logo);
+      setEntEditing(false);
+    }
+    function saveEnt() {
+      var name = entName.value.trim();
+      var err = $('org-ent-name-error');
+      if (!name) {
+        err.textContent = '请输入企业名称';
+        err.hidden = false;
+        entName.classList.add('is-error');
+        entName.focus();
+        return;
+      }
+      entName.value = name;
+      entSaved = { name: name, desc: entDesc.value.trim(), logo: entDraftLogo };
+      entDesc.value = entSaved.desc;
+      setEntEditing(false);
+      // 同步顶部企业切换按钮/组织树根节点名称
+      ORG_TREE.name = name;
+      toast('企业信息已保存');
+    }
+
+    $('org-ent-edit').addEventListener('click', enterEntEdit);
+    $('org-ent-cancel').addEventListener('click', cancelEntEdit);
+    $('org-ent-save').addEventListener('click', saveEnt);
+    entDesc.addEventListener('input', syncDescCount);
+    entName.addEventListener('input', function () {
+      if (entName.value.trim()) {
+        $('org-ent-name-error').hidden = true;
+        entName.classList.remove('is-error');
+      }
+    });
+
+    // Logo：仅编辑态可上传
+    $('org-logo-box').addEventListener('click', function () {
+      if (!entCard.classList.contains('is-editing')) return;
+      $('org-logo-file').click();
+    });
+    $('org-logo-file').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      this.value = '';
+      if (!f) return;
+      if (!/^image\/(png|jpeg|svg\+xml)$/.test(f.type)) { toast('仅支持 PNG、JPG、SVG 格式'); return; }
+      if (f.size > 2 * 1024 * 1024) { toast('图片大小不能超过 2MB'); return; }
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        entDraftLogo = ev.target.result;
+        renderLogo(entDraftLogo);
+      };
+      reader.readAsDataURL(f);
+    });
+    $('org-logo-remove').addEventListener('click', function () {
+      entDraftLogo = '';
+      renderLogo('');
+    });
+    renderLogo('');
+    setEntEditing(false);
+
+    /* ---------- 成员管理 ---------- */
+    function renderMembers(kw) {
+      var q = String(kw || '').trim().toLowerCase();
+      var list = ORG_MEMBERS.filter(function (m) {
+        if (!q) return true;
+        return [m.uid, m.name, m.id, m.phone, m.mail].some(function (v) {
+          return String(v || '').toLowerCase().indexOf(q) > -1;
+        });
+      });
+      // 企业拥有者始终排在列表第一位
+      list = list.filter(function (m) { return m.owner; })
+        .concat(list.filter(function (m) { return !m.owner; }));
+      $('org-member-tbody').innerHTML = list.map(function (m) {
+        var removeBtn = m.owner
+          ? '<a class="org-row-action is-disabled" href="#" data-owner="1" title="企业拥有者不可移除">移除</a>'
+          : '<a class="org-row-action" href="#" data-act="remove" data-uid="' + escapeHtml(m.uid) + '">移除</a>';
+        return '<tr>' +
+          '<td>' + escapeHtml(m.uid) + '</td>' +
+          '<td>' + escapeHtml(m.name) + (m.owner ? '<span class="org-owner-tag">拥有者</span>' : '') + '</td>' +
+          '<td>' + escapeHtml(m.id) + '</td>' +
+          '<td>' + escapeHtml(m.mail || '-') + '</td>' +
+          '<td>' + escapeHtml(m.phone || '-') + '</td>' +
+          '<td>' + escapeHtml(m.source || '-') + '</td>' +
+          '<td class="col-num"><span class="org-row-actions">' +
+          '<a class="org-row-action" href="#" data-act="edit" data-uid="' + escapeHtml(m.uid) + '">编辑</a>' +
+          removeBtn +
+          '</span></td>' +
+          '</tr>';
+      }).join('');
+      $('org-member-empty').hidden = list.length !== 0;
+      $('org-member-total').textContent = list.length;
+    }
+    renderMembers('');
+    $('org-member-search-btn').addEventListener('click', function () {
+      renderMembers($('org-member-search').value);
+    });
+    $('org-member-search').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') renderMembers($('org-member-search').value);
+    });
+    /* ---------- 成员管理：添加成员按钮 ---------- */
+    $('org-member-add').addEventListener('click', function () { openCreateMember(); });
+
+    function openOm(id) { $(id).hidden = false; }
+    function closeOm(id) { $(id).hidden = true; }
+    document.querySelectorAll('[data-om-close]').forEach(function (b) {
+      b.addEventListener('click', function () { closeOm(b.getAttribute('data-om-close')); });
+    });
+    ['om-create-mask', 'om-invite-mask', 'om-import-mask', 'od-form-mask', 'od-leader-mask'].forEach(function (id) {
+      $(id).addEventListener('click', function (e) { if (e.target === $(id)) closeOm(id); });
+    });
+
+    // 部门 / 角色下拉选项
+    function deptOptions() {
+      var html = '';
+      (function walk(n, depth) {
+        html += '<option value="' + escapeHtml(n.name) + '">' + new Array(depth + 1).join('　') + escapeHtml(n.name) + '</option>';
+        (n.children || []).forEach(function (c) { walk(c, depth + 1); });
+      })(ORG_TREE, 0);
+      return html;
+    }
+    /* 添加成员 / 编辑成员（复用同一弹框；编辑时仅姓名可修改） */
+    var omFields = ['phone', 'name'];
+    var omEditing = null; // 当前编辑的成员对象；null 表示添加模式
+    var omTitle = document.querySelector('#om-create-mask .modal-title');
+    function setOmMode(member) {
+      omEditing = member || null;
+      var editing = !!omEditing;
+      omTitle.textContent = editing ? '编辑成员' : '添加成员';
+      $('om-create-mask').querySelector('.modal').setAttribute('aria-label', editing ? '编辑成员' : '添加成员');
+      var src = editing ? (omEditing.source || '360用户中心') : '360用户中心';
+      $('om-source').innerHTML = '<option value="' + escapeHtml(src) + '" selected>' + escapeHtml(src) + '</option>';
+      $('om-source').disabled = editing;
+      $('om-phone').disabled = editing;
+      $('om-phone').closest('.form-row').querySelector('.form-label').classList.toggle('required', !editing);
+      $('om-name').closest('.form-row').querySelector('.form-label').classList.toggle('required', editing);
+    }
+    function omErr(key, msg) {
+      var el = $('om-' + key + '-error');
+      el.textContent = msg || '';
+      el.hidden = !msg;
+      $('om-' + key).classList.toggle('is-error', !!msg);
+    }
+    omFields.forEach(function (k) {
+      $('om-' + k).addEventListener('input', function () { omErr(k, ''); });
+    });
+    function openCreateMember() {
+      setOmMode(null);
+      omFields.forEach(function (k) { $('om-' + k).value = ''; omErr(k, ''); });
+      openOm('om-create-mask');
+      $('om-phone').focus();
+    }
+    function openEditMember(m) {
+      setOmMode(m);
+      omFields.forEach(function (k) { omErr(k, ''); });
+      $('om-phone').value = m.phone || '';
+      $('om-name').value = m.name || '';
+      openOm('om-create-mask');
+      $('om-name').focus();
+      $('om-name').select();
+    }
+    $('om-create-ok').addEventListener('click', function () {
+      var v = {};
+      omFields.forEach(function (k) { v[k] = $('om-' + k).value.trim(); omErr(k, ''); });
+      if (omEditing) {
+        if (!v.name) { omErr('name', '请输入姓名'); return; }
+        omEditing.name = v.name;
+        closeOm('om-create-mask');
+        renderMembers($('org-member-search').value);
+        toast('成员「' + v.name + '」已更新');
+        omEditing = null;
+        return;
+      }
+      if (!v.phone) { omErr('phone', '请输入注册手机号'); return; }
+      if (!/^1\d{10}$/.test(v.phone)) { omErr('phone', '请输入正确的11位手机号'); return; }
+      var masked = v.phone.slice(0, 3) + '****' + v.phone.slice(7);
+      if (ORG_MEMBERS.some(function (m) { return m.phone === masked; })) { omErr('phone', '该手机号已是企业成员'); return; }
+      var name = v.name || ('用户' + v.phone.slice(7));
+      ORG_MEMBERS.unshift({
+        uid: String(++orgMemberSeq), name: name, id: 'u' + v.phone,
+        phone: masked, mail: '',
+        dept: ORG_TREE.name, role: '普通成员',
+        source: $('om-source').value || '360用户中心', on: true
+      });
+      addMemberToOrgByName(String(orgMemberSeq), ORG_TREE.name);
+      closeOm('om-create-mask');
+      $('org-member-search').value = '';
+      renderMembers('');
+      toast('成员「' + name + '」已添加');
+    });
+
+    /* 邀请成员 */
+    function genInviteLink() {
+      var code = Math.random().toString(36).slice(2, 10).toUpperCase();
+      $('om-invite-link').value = 'https://id.idaas.360.cn/invite/726165236704346112?code=' + code +
+        '&expire=' + $('om-invite-expire').value + 'd';
+    }
+    function openInvite() {
+      $('om-invite-dept').innerHTML = deptOptions();
+      $('om-invite-expire').value = '7';
+      genInviteLink();
+      openOm('om-invite-mask');
+    }
+    $('om-invite-dept').addEventListener('change', genInviteLink);
+    $('om-invite-expire').addEventListener('change', genInviteLink);
+    $('om-invite-copy').addEventListener('click', function () {
+      var inp = $('om-invite-link');
+      inp.select();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).catch(function () { document.execCommand('copy'); });
+        else document.execCommand('copy');
+      } catch (err) { /* 忽略 */ }
+      toast('邀请链接已复制');
+    });
+
+    /* 批量导入 */
+    var importFile = null;
+    function setImportFile(f) {
+      importFile = f || null;
+      $('om-file').hidden = !importFile;
+      $('om-drop').hidden = !!importFile;
+      $('om-file-name').textContent = importFile ? importFile.name : '';
+      $('om-import-error').hidden = true;
+    }
+    function acceptImportFile(f) {
+      if (!f) return;
+      if (!/\.xls$/i.test(f.name)) {
+        $('om-import-error').textContent = '仅支持扩展名为 .xls 的文件';
+        $('om-import-error').hidden = false;
+        return;
+      }
+      if (f.size > 5 * 1024 * 1024) {
+        $('om-import-error').textContent = '文件大小不能超过 5MB';
+        $('om-import-error').hidden = false;
+        return;
+      }
+      setImportFile(f);
+    }
+    function openImport() {
+      setImportFile(null);
+      openOm('om-import-mask');
+    }
+    var drop = $('om-drop');
+    drop.addEventListener('click', function () { $('om-import-file').click(); });
+    drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('om-import-file').click(); } });
+    drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('is-over'); });
+    drop.addEventListener('dragleave', function () { drop.classList.remove('is-over'); });
+    drop.addEventListener('drop', function (e) {
+      e.preventDefault();
+      drop.classList.remove('is-over');
+      acceptImportFile(e.dataTransfer.files && e.dataTransfer.files[0]);
+    });
+    $('om-import-file').addEventListener('change', function () {
+      acceptImportFile(this.files && this.files[0]);
+      this.value = '';
+    });
+    $('om-file-remove').addEventListener('click', function () { setImportFile(null); });
+    $('om-tpl-download').addEventListener('click', function () { toast('已开始下载：成员导入模板.xls'); });
+    $('om-import-ok').addEventListener('click', function () {
+      if (!importFile) {
+        $('om-import-error').textContent = '请先上传要导入的文件';
+        $('om-import-error').hidden = false;
+        return;
+      }
+      // 原型演示：模拟解析出 3 条成员
+      var depts = ['数据研发组', '平台架构组', '运维中心'];
+      var names = ['周亦然', '孙若溪', '吴承泽'];
+      var added = 0;
+      names.forEach(function (n, i) {
+        var id = 'import_' + Date.now().toString(36).slice(-4) + i;
+        ORG_MEMBERS.unshift({
+          uid: String(++orgMemberSeq), name: n, id: id, phone: '13' + (i + 5) + '****' + (1000 + Math.floor(Math.random() * 8999)),
+          mail: id + '@360.cn', dept: depts[i], role: '普通成员', source: '360用户中心', on: true
+        });
+        addMemberToOrgByName(String(orgMemberSeq), depts[i]);
+        added++;
+      });
+      closeOm('om-import-mask');
+      $('org-member-search').value = '';
+      renderMembers('');
+      toast('导入完成：成功 ' + added + ' 条，失败 0 条');
+    });
+    $('org-member-tbody').addEventListener('click', function (e) {
+      var a = e.target.closest('.org-row-action');
+      if (!a) return;
+      e.preventDefault();
+      if (a.classList.contains('is-disabled')) return;
+      var uid = a.getAttribute('data-uid');
+      var m = ORG_MEMBERS.filter(function (x) { return x.uid === uid; })[0];
+      if (!m) return;
+      var act = a.getAttribute('data-act');
+      if (act === 'edit') {
+        openEditMember(m);
+      } else if (act === 'remove') {
+        if (m.owner) return;
+        openConfirm('确认将成员「' + escapeHtml(m.name) + '」移出企业？移除后该成员将无法访问企业内资源。', function () {
+          var idx = ORG_MEMBERS.indexOf(m);
+          if (idx > -1) ORG_MEMBERS.splice(idx, 1);
+          // 同步从所有组织中移除
+          (function walk(n) {
+            n.members = (n.members || []).filter(function (u) { return u !== m.uid; });
+            (n.children || []).forEach(walk);
+          })(ORG_TREE);
+          renderMembers($('org-member-search').value);
+          toast('成员「' + m.name + '」已移除');
+        }, { title: '移除成员', okText: '确定移除' });
+      }
+    });
+
+    /* ---------- 角色管理 ---------- */
+    function renderRoles(kw) {
+      var q = String(kw || '').trim().toLowerCase();
+      var list = ORG_ROLES.filter(function (r) {
+        if (!q) return true;
+        return r.name.toLowerCase().indexOf(q) > -1;
+      });
+      $('org-role-tbody').innerHTML = list.map(function (r) {
+        return '<tr>' +
+          '<td>' + escapeHtml(r.name) + '</td>' +
+          '<td class="org-role-desc" title="' + escapeHtml(r.desc) + '">' + escapeHtml(r.desc) + '</td>' +
+          '<td>' + escapeHtml(r.type) + '</td>' +
+          '</tr>';
+      }).join('');
+      $('org-role-empty').hidden = list.length !== 0;
+      $('org-role-total').textContent = list.length;
+    }
+    renderRoles('');
+    $('org-role-search-btn').addEventListener('click', function () {
+      renderRoles($('org-role-search').value);
+    });
+    $('org-role-search').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') renderRoles($('org-role-search').value);
+    });
+    /* ---------- 组织机构：左树右表 ---------- */
+    var openNodes = Object.create(null);
+    openNodes.root = true;
+    var activeDept = 'root';
+    var treeKeyword = '';
+    var checkedUids = Object.create(null);
+
+    // 节点自身或子孙是否命中关键字（搜索时保留祖先链路）
+    function nodeMatches(node, kw) {
+      if (!kw) return true;
+      if (node.name.toLowerCase().indexOf(kw) > -1) return true;
+      return (node.children || []).some(function (c) { return nodeMatches(c, kw); });
+    }
+
+    // 扁平化树，按展开状态输出；搜索时自动展开命中链路
+    function renderTree() {
+      var html = '';
+      var kw = treeKeyword;
+      (function walk(node, depth) {
+        if (!nodeMatches(node, kw)) return;
+        var hasChild = node.children && node.children.length > 0;
+        var isOpen = kw ? true : !!openNodes[node.id];
+        html += '<div class="org-tree-node' + (node.id === activeDept ? ' active' : '') +
+          (isOpen ? ' is-open' : '') + (depth === 0 ? ' is-root' : '') + '" data-dept="' + node.id +
+          '" style="padding-left:' + (8 + depth * 28) + 'px" title="' + escapeHtml(node.name) + '">' +
+          '<span class="org-tree-toggler' + (hasChild ? '' : ' is-leaf') + '" data-toggle="' + node.id + '">' +
+          '<svg viewBox="0 0 10 10"><path d="M3 1.5L7.5 5 3 8.5z" fill="currentColor"/></svg>' +
+          '</span>' +
+          '<span class="org-tree-name">' + escapeHtml(node.name) + '</span>' +
+          '<span class="org-tree-more" data-more="' + node.id + '" title="更多操作">' +
+          '<svg viewBox="0 0 16 16"><circle cx="8" cy="3.5" r="1.1" fill="currentColor"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/><circle cx="8" cy="12.5" r="1.1" fill="currentColor"/></svg>' +
+          '</span>' +
+          '</div>';
+        if (hasChild && isOpen) {
+          node.children.forEach(function (c) { walk(c, depth + 1); });
+        }
+      })(ORG_TREE, 0);
+      $('org-tree').innerHTML = html || '<div class="org-tree-empty">未找到匹配的组织</div>';
+    }
+
+    function findNode(node, id) {
+      if (node.id === id) return node;
+      for (var i = 0; i < (node.children || []).length; i++) {
+        var hit = findNode(node.children[i], id);
+        if (hit) return hit;
+      }
+      return null;
+    }
+
+    var currentList = [];
+
+    function memberByUid(uid) {
+      return ORG_MEMBERS.filter(function (m) { return m.uid === uid; })[0];
+    }
+
+    function renderDeptMembers() {
+      var node = findNode(ORG_TREE, activeDept) || ORG_TREE;
+      // 当前组织的直属成员（根组织同样按直属成员展示）
+      var list = (node.members || []).map(memberByUid).filter(Boolean);
+      // 搜索框同时支持姓名/用户名过滤成员
+      if (treeKeyword) {
+        var memberHit = list.filter(function (m) {
+          return (m.name + '|' + m.id + '|' + m.uid).toLowerCase().indexOf(treeKeyword) > -1;
+        });
+        if (memberHit.length) list = memberHit;
+      }
+      currentList = list;
+      $('org-tree-tbody').innerHTML = list.map(function (m) {
+        var ck = checkedUids[m.uid] ? ' checked' : '';
+        return '<tr>' +
+          '<td class="col-check"><label class="chk"><input type="checkbox" data-uid="' + m.uid + '"' + ck +
+          ' aria-label="选择成员"><span class="chk-box"></span></label></td>' +
+          '<td>' + escapeHtml(m.uid) + '</td>' +
+          '<td>' + escapeHtml(m.name) + '</td>' +
+          '<td title="' + escapeHtml(m.id) + '">' + escapeHtml(m.id) + '</td>' +
+          '<td title="' + escapeHtml(m.mail) + '">' + escapeHtml(m.mail || '') + '</td>' +
+          '<td>+86 ' + escapeHtml(m.phone) + '</td>' +
+          '<td class="col-num"><a class="org-row-op" href="#" data-row-uid="' + m.uid + '">操作' +
+          '<svg viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5l3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          '</a></td>' +
+          '</tr>';
+      }).join('');
+      $('org-tree-empty').hidden = list.length !== 0;
+      $('org-tree-total').textContent = list.length;
+      $('org-tree-crumb').textContent = node.name;
+      syncCheckState();
+    }
+
+    // 同步全选框与批量按钮状态
+    function syncCheckState() {
+      var n = currentList.filter(function (m) { return checkedUids[m.uid]; }).length;
+      var all = $('org-tree-check-all');
+      all.checked = currentList.length > 0 && n === currentList.length;
+      all.indeterminate = n > 0 && n < currentList.length;
+      $('org-dept-remove').disabled = n === 0;
+    }
+
+    function hideMenus() {
+      $('org-tree-menu').hidden = true;
+      $('org-row-menu').hidden = true;
+      document.querySelectorAll('.org-tree-node.menu-open').forEach(function (n) { n.classList.remove('menu-open'); });
+    }
+
+    // 将浮层定位到触发元素下方（相对于定位容器）
+    function placeMenu(menu, trigger, alignRight) {
+      var box = menu.offsetParent || menu.parentNode;
+      var br = box.getBoundingClientRect();
+      var tr = trigger.getBoundingClientRect();
+      menu.hidden = false;
+      menu.style.top = (tr.bottom - br.top + 4) + 'px';
+      menu.style.left = (alignRight ? tr.right - br.left - menu.offsetWidth : tr.left - br.left - 8) + 'px';
+    }
+
+    renderTree();
+    renderDeptMembers();
+
+    var deptMenuTarget = null;
+    $('org-tree').addEventListener('click', function (e) {
+      var more = e.target.closest('[data-more]');
+      if (more) {
+        e.stopPropagation();
+        var wasOpen = !$('org-tree-menu').hidden && deptMenuTarget === more.getAttribute('data-more');
+        hideMenus();
+        if (wasOpen) return;
+        deptMenuTarget = more.getAttribute('data-more');
+        // 根节点：仅可添加成员 / 添加子组织，不可编辑 / 删除
+        var isRoot = deptMenuTarget === 'root';
+        $('org-tree-menu').querySelectorAll('[data-dept-act]').forEach(function (it) {
+          var act = it.getAttribute('data-dept-act');
+          it.hidden = isRoot && act !== 'add' && act !== 'member';
+        });
+        more.closest('.org-tree-node').classList.add('menu-open');
+        $('org-tree-menu').hidden = false;
+        var box = $('org-tree-menu').parentNode.getBoundingClientRect();
+        var r = more.getBoundingClientRect();
+        $('org-tree-menu').style.top = (r.bottom - box.top + 4) + 'px';
+        $('org-tree-menu').style.left = (r.left - box.left - 8) + 'px';
+        return;
+      }
+      var toggler = e.target.closest('[data-toggle]');
+      if (toggler && !treeKeyword) {
+        var tid = toggler.getAttribute('data-toggle');
+        openNodes[tid] = !openNodes[tid];
+        renderTree();
+        return;
+      }
+      var node = e.target.closest('[data-dept]');
+      if (!node) return;
+      activeDept = node.getAttribute('data-dept');
+      checkedUids = Object.create(null);
+      renderTree();
+      renderDeptMembers();
+    });
+
+    $('org-tree-menu').addEventListener('click', function (e) {
+      var item = e.target.closest('[data-dept-act]');
+      if (!item || item.classList.contains('is-disabled')) return;
+      var node = findNode(ORG_TREE, deptMenuTarget);
+      hideMenus();
+      if (!node) return;
+      var act = item.getAttribute('data-dept-act');
+      if (act === 'add') openDeptForm(node, null);
+      else if (act === 'edit') openDeptForm(findParent(ORG_TREE, node.id), node);
+      else if (act === 'del') confirmDeleteDept(node);
+      else if (act === 'member') openMemberPicker(node);
+    });
+
+    function findParent(node, id) {
+      var kids = node.children || [];
+      for (var i = 0; i < kids.length; i++) {
+        if (kids[i].id === id) return node;
+        var hit = findParent(kids[i], id);
+        if (hit) return hit;
+      }
+      return null;
+    }
+
+    /* ---------- 新建 / 编辑组织（上级组织只读） ---------- */
+    var deptSeq = 100;
+    var deptFormParent = null;
+    var deptFormEditing = null;
+    function deptErr(msg) {
+      $('od-name-error').textContent = msg || '';
+      $('od-name-error').hidden = !msg;
+      $('od-name').classList.toggle('is-error', !!msg);
+    }
+    function openDeptForm(parent, editing) {
+      if (!parent) return;
+      deptFormParent = parent;
+      deptFormEditing = editing || null;
+      var title = editing ? '编辑组织' : '新建组织';
+      $('od-form-title').textContent = title;
+      $('od-form-mask').querySelector('.modal').setAttribute('aria-label', title);
+      $('od-name-label').textContent = editing ? '组织名称' : '新组织名';
+      $('od-parent').innerHTML = '<option selected>' + escapeHtml(parent.name) + '</option>';
+      $('od-name').value = editing ? editing.name : '';
+      deptErr('');
+      openOm('od-form-mask');
+      $('od-name').focus();
+    }
+    $('od-name').addEventListener('input', function () { deptErr(''); });
+    $('od-name').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') $('od-form-ok').click();
+    });
+    $('od-form-ok').addEventListener('click', function () {
+      var name = $('od-name').value.trim();
+      if (!name) { deptErr('请输入组织名称'); return; }
+      var dup = (deptFormParent.children || []).some(function (c) {
+        return c.name === name && c !== deptFormEditing;
+      });
+      if (dup) { deptErr('同级组织下已存在该名称'); return; }
+      if (deptFormEditing) {
+        var old = deptFormEditing.name;
+        deptFormEditing.name = name;
+        ORG_MEMBERS.forEach(function (m) { if (m.dept === old) m.dept = name; });
+        toast('组织「' + name + '」已更新');
+      } else {
+        deptFormParent.children = deptFormParent.children || [];
+        deptFormParent.children.push({ id: 'n' + (++deptSeq), name: name, members: [], children: [] });
+        openNodes[deptFormParent.id] = true;
+        toast('组织「' + name + '」已创建');
+      }
+      closeOm('od-form-mask');
+      renderTree();
+      renderDeptMembers();
+    });
+
+    /* ---------- 删除组织：有成员 / 子组织 / 关联结算单元时不支持删除，否则二次确认 ---------- */
+    function confirmDeleteDept(node) {
+      var parent = findParent(ORG_TREE, node.id);
+      if (!parent) return;
+      var block = '';
+      if ((node.members || []).length) block = '当前组织下有成员，不支持删除';
+      else if ((node.children || []).length) block = '当前组织下有子组织，不支持删除';
+      else if (node.units > 0) block = '当前组织关联了结算单元，不支持删除';
+      if (block) {
+        openConfirm(block, null, { title: '删除组织', okText: '知道了', danger: false, hideCancel: true });
+        return;
+      }
+      openConfirm('确定删除组织「' + escapeHtml(node.name) + '」吗？', function () {
+        parent.children = parent.children.filter(function (c) { return c !== node; });
+        if (activeDept === node.id) activeDept = parent.id;
+        checkedUids = Object.create(null);
+        renderTree();
+        renderDeptMembers();
+        toast('组织「' + node.name + '」已删除');
+      }, { title: '删除组织', okText: '确定删除' });
+    }
+
+    /* ---------- 组织下添加成员（已在该组织内的成员不可选） ---------- */
+    var pickNode = null;
+    var picked = Object.create(null);
+    function renderPickList() {
+      var kw = $('od-leader-search').value.trim().toLowerCase();
+      var exist = pickNode ? (pickNode.members || []) : [];
+      var list = ORG_MEMBERS.filter(function (m) {
+        return !kw || (m.name + '|' + m.id + '|' + m.uid).toLowerCase().indexOf(kw) > -1;
+      });
+      $('od-leader-list').innerHTML = list.length ? list.map(function (m) {
+        var added = exist.indexOf(m.uid) > -1;
+        var dis = added ? ' disabled' : '';
+        var ck = added || picked[m.uid] ? ' checked' : '';
+        return '<label class="od-leader-item' + (added ? ' is-disabled' : '') + '"' +
+          (added ? ' title="该成员已在当前组织中"' : '') + '>' +
+          '<span class="chk"><input type="checkbox" data-leader-uid="' + m.uid + '"' + ck + dis + '><span class="chk-box"></span></span>' +
+          '<span class="od-leader-name">' + escapeHtml(m.name) + '</span>' +
+          '<span class="od-leader-meta">' + escapeHtml(m.id) + ' · ' + escapeHtml(m.uid) + '</span>' +
+          (added ? '<span class="od-leader-tag">已添加</span>' : '') +
+          '</label>';
+      }).join('') : '<div class="org-tree-empty">未找到匹配的成员</div>';
+      $('od-leader-count').textContent = Object.keys(picked).length;
+    }
+    function openMemberPicker(node) {
+      if (!node) return;
+      pickNode = node;
+      pickNode.members = pickNode.members || [];
+      picked = Object.create(null);
+      $('od-leader-dept').textContent = node.name;
+      $('od-leader-search').value = '';
+      renderPickList();
+      openOm('od-leader-mask');
+    }
+    $('od-leader-search').addEventListener('input', renderPickList);
+    $('od-leader-list').addEventListener('change', function (e) {
+      var cb = e.target.closest('input[data-leader-uid]');
+      if (!cb || cb.disabled) return;
+      var uid = cb.getAttribute('data-leader-uid');
+      if (cb.checked) picked[uid] = true; else delete picked[uid];
+      $('od-leader-count').textContent = Object.keys(picked).length;
+    });
+    $('od-leader-ok').addEventListener('click', function () {
+      if (!pickNode) return;
+      // 保持成员列表顺序，追加到当前组织
+      var adds = ORG_MEMBERS.filter(function (m) {
+        return picked[m.uid] && pickNode.members.indexOf(m.uid) < 0;
+      }).map(function (m) { return m.uid; });
+      if (!adds.length) { toast('请选择要添加的成员'); return; }
+      pickNode.members = pickNode.members.concat(adds);
+      closeOm('od-leader-mask');
+      if (activeDept !== pickNode.id) {
+        activeDept = pickNode.id;
+        checkedUids = Object.create(null);
+        renderTree();
+      }
+      renderDeptMembers();
+      toast('已向组织「' + pickNode.name + '」添加 ' + adds.length + ' 名成员');
+    });
+
+    // 从当前组织移除成员（不影响企业成员身份）
+    function removeFromOrg(uids) {
+      var node = findNode(ORG_TREE, activeDept) || ORG_TREE;
+      var names = uids.map(memberByUid).filter(Boolean).map(function (m) { return m.name; });
+      var tip = uids.length === 1 ?
+        '确认将成员「' + escapeHtml(names[0] || '') + '」从组织「' + escapeHtml(node.name) + '」中移除？' :
+        '确认将所选 ' + uids.length + ' 名成员从组织「' + escapeHtml(node.name) + '」中移除？';
+      openConfirm(tip, function () {
+        node.members = (node.members || []).filter(function (u) { return uids.indexOf(u) < 0; });
+        uids.forEach(function (u) { delete checkedUids[u]; });
+        renderDeptMembers();
+        toast('已移除 ' + uids.length + ' 名成员');
+      }, { title: '移除成员', okText: '确定移除' });
+    }
+
+    function doSearch() {
+      treeKeyword = $('org-tree-search').value.trim().toLowerCase();
+      renderTree();
+      renderDeptMembers();
+    }
+    $('org-tree-search-btn').addEventListener('click', doSearch);
+    $('org-tree-search').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') doSearch();
+    });
+    $('org-tree-search').addEventListener('input', function () {
+      if (!this.value) doSearch();
+    });
+
+    $('org-tree-check-all').addEventListener('change', function () {
+      var on = this.checked;
+      currentList.forEach(function (m) {
+        if (on) checkedUids[m.uid] = true; else delete checkedUids[m.uid];
+      });
+      renderDeptMembers();
+    });
+
+    var rowMenuUid = null;
+    $('org-tree-tbody').addEventListener('change', function (e) {
+      var cb = e.target.closest('input[data-uid]');
+      if (!cb) return;
+      var uid = cb.getAttribute('data-uid');
+      if (cb.checked) checkedUids[uid] = true; else delete checkedUids[uid];
+      syncCheckState();
+    });
+    $('org-tree-tbody').addEventListener('click', function (e) {
+      var a = e.target.closest('.org-row-op');
+      if (!a) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var uid = a.getAttribute('data-row-uid');
+      var wasOpen = !$('org-row-menu').hidden && rowMenuUid === uid;
+      hideMenus();
+      if (wasOpen) return;
+      rowMenuUid = uid;
+      placeMenu($('org-row-menu'), a, true);
+    });
+
+    $('org-row-menu').addEventListener('click', function (e) {
+      var item = e.target.closest('[data-row-act]');
+      if (!item) return;
+      hideMenus();
+      if (item.getAttribute('data-row-act') === 'remove' && rowMenuUid) removeFromOrg([rowMenuUid]);
+    });
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('#org-tree-menu, #org-row-menu')) return;
+      hideMenus();
+    });
+
+    $('org-dept-add').addEventListener('click', function () {
+      openDeptForm(findNode(ORG_TREE, activeDept) || ORG_TREE, null);
+    });
+    $('org-dept-add-member').addEventListener('click', function () {
+      openMemberPicker(findNode(ORG_TREE, activeDept) || ORG_TREE);
+    });
+    $('org-dept-remove').addEventListener('click', function () {
+      var uids = currentList.filter(function (m) { return checkedUids[m.uid]; }).map(function (m) { return m.uid; });
+      if (uids.length) removeFromOrg(uids);
+    });
+  }
+
   // 供其它模块（如消息下拉「查看更多」）打开个人信息页
   var profileApi = { open: null, onMessageOpen: null };
 
@@ -1164,6 +2059,7 @@
   initSchemeSwitch();
   initProfilePage();
   initSitePage();
+  initOrgPage();
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
