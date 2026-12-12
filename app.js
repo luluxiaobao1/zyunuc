@@ -4897,8 +4897,8 @@
     function close() { page.hidden = true; }
     agentWbApi.open = open;
 
-    // 离开：顶部导航 / 访问控制菜单 / 头像下拉「个人信息」
-    document.querySelectorAll('.nav-btn:not(.rg-switch-btn), .menu-link[data-page], #ud-profile').forEach(function (n) {
+    // 离开：顶部导航 / 访问控制菜单
+    document.querySelectorAll('.nav-btn:not(.rg-switch-btn), .menu-link[data-page]').forEach(function (n) {
       n.addEventListener('click', close);
     });
 
