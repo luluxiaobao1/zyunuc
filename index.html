@@ -1882,17 +1882,6 @@
           </div>
           <div class="form-error" id="phone-input-error" hidden></div>
           <div class="form-row">
-            <label class="form-label required" for="phone-pwd">密码</label>
-            <div class="form-control">
-              <input type="password" id="phone-pwd" class="form-input" placeholder="请设置第二登录密码" autocomplete="new-password">
-            </div>
-          </div>
-          <div class="form-error" id="phone-pwd-error" hidden></div>
-          <div class="form-row form-row-sub">
-            <span class="form-label"></span>
-            <p class="form-hint form-control">密码不少于 8 位，须同时包含大写字母、小写字母和数字。</p>
-          </div>
-          <div class="form-row">
             <label class="form-label required" for="phone-code">验证码</label>
             <div class="form-control phone-code-ctrl">
               <input type="text" id="phone-code" class="form-input" maxlength="6" placeholder="请输入6位短信验证码" autocomplete="off">
@@ -1960,9 +1949,9 @@
       </div>
     </header>
 
-    <!-- 第二登录弹窗：手机号 + 密码 + 短信验证码 -->
-    <div class="modal-mask" id="sl-mask" hidden>
-      <div class="modal modal-phone" role="dialog" aria-label="第二登录">
+    <!-- 第二登录页面：手机号 + 短信验证码 -->
+    <div class="second-login-page" id="sl-page" hidden>
+      <div class="second-login-card" role="dialog" aria-label="第二登录">
         <div class="modal-header">
           <span class="modal-title">第二登录</span>
           <button class="drawer-close" id="sl-close" type="button" aria-label="关闭">
@@ -1978,7 +1967,7 @@
               <path d="M8 4.8v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
               <circle cx="8" cy="11" r=".8" fill="currentColor" />
             </svg>
-            <p>第二登录仅用于网站异常的情况下的登录方式，需同时通过手机号、密码、短信验证码三项认证。通过第二登录后，读取缓存的数据(如权限、成员、组织等)，可能会更新不及时。此外，通过第二登录后，新增的授权等数据不会同步更新。</p>
+            <p>第二登录仅用于网站异常的情况下的登录方式，需同时通过手机号、短信验证码两项认证。通过第二登录后，读取缓存的数据(如权限、成员、组织等)，可能会更新不及时。此外，通过第二登录后，新增的授权等数据不会同步更新。</p>
           </div>
           <div class="form-row">
             <label class="form-label required" for="sl-phone">手机号</label>
@@ -1987,13 +1976,6 @@
             </div>
           </div>
           <div class="form-error" id="sl-phone-error" hidden></div>
-          <div class="form-row">
-            <label class="form-label required" for="sl-pwd">密码</label>
-            <div class="form-control">
-              <input type="password" id="sl-pwd" class="form-input" placeholder="请输入第二登录密码" autocomplete="current-password">
-            </div>
-          </div>
-          <div class="form-error" id="sl-pwd-error" hidden></div>
           <div class="form-row">
             <label class="form-label required" for="sl-code">验证码</label>
             <div class="form-control phone-code-ctrl">
@@ -2008,7 +1990,7 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button class="btn-default" id="sl-cancel" type="button">取消</button>
+          <button class="btn-default" id="sl-cancel" type="button">返回</button>
           <button class="btn-primary" id="sl-confirm" type="button">登录</button>
         </div>
       </div>

@@ -3276,6 +3276,33 @@ span.md-tab {
 .sl-notice p { margin: 0; }
 .sl-notice__ico { width: 14px; height: 14px; flex: none; margin-top: 3px; color: #FF7D00; }
 
+/* 第二登录独立页面 */
+.second-login-page {
+  position: absolute;
+  inset: 52px 0 0;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 56px 20px;
+  background: #F7F9FC;
+}
+.second-login-page[hidden] { display: none; }
+.second-login-card {
+  width: 560px;
+  background: #fff;
+  border: 1px solid #E6EAF0;
+  border-radius: 4px;
+  box-shadow: 0 6px 24px rgba(31, 35, 41, .08);
+}
+.second-login-card .modal-header { border-bottom: 1px solid #EEF0F3; }
+.second-login-card .modal-body { padding: 24px 32px 12px; }
+.second-login-card .modal-footer { padding: 16px 32px 24px; }
+.second-login-card .form-row { flex-wrap: nowrap; }
+.second-login-card .form-label { white-space: nowrap; }
+.second-login-card .form-control { min-width: 0; }
+.second-login-card .phone-code-ctrl { flex-wrap: nowrap; }
+
 .site-banner {
   position: relative;
   height: 304px;
