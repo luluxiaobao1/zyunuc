@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>结算单元 - 访问控制 - 360智汇云</title>
   <link rel="stylesheet" href="shared/base.css?v=20261116a">
-  <link rel="stylesheet" href="styles.css?v=20261116a">
+  <link rel="stylesheet" href="styles.css?v=20261215">
 </head>
 
 <body>
@@ -112,7 +112,7 @@
       <div class="header-right">
         <div class="ai-entry">ai</div>
         <a class="header-link" href="#">费用</a>
-        <a class="header-link" href="#">工单</a>
+        <a class="header-link" href="#ticket-page" id="ticket-entry">工单</a>
         <!-- 待办 hover 下拉框 -->
         <div class="msg-entry todo-entry">
           <a class="header-link msg-trigger" href="#">待办<span class="badge" id="todo-badge">0</span></a>
@@ -545,7 +545,7 @@
                 </div>
                 <div class="dash-contact-lines">
                   <div class="dash-contact-row"><span class="dash-info-label">售前咨询：</span><span>400-000-0360</span></div>
-                  <div class="dash-contact-row"><span class="dash-info-label">售后支持：</span><a href="#" class="dash-info-link">提交工单</a></div>
+                  <div class="dash-contact-row"><span class="dash-info-label">售后支持：</span><a href="#ticket-page" class="dash-info-link">提交工单</a></div>
                   <div class="dash-contact-row"><span class="dash-info-label">帮助文档：</span><a href="#" class="dash-info-link">查看文档 &gt;</a></div>
                 </div>
               </div>
@@ -999,6 +999,94 @@
     </div>
 
     <!-- ============ 主体 ============ -->
+    <section id="ecs-page" hidden aria-label="云服务器 ECS">
+      <aside class="sidebar">
+        <div class="sidebar-title">云服务器 ECS<button id="ecs-star" aria-label="收藏云服务器" aria-pressed="true">★</button></div>
+        <nav class="menu" id="ecs-menu"></nav>
+      </aside>
+      <main class="main-content">
+        <div class="page-title-bar">当前项目&nbsp; &gt;&nbsp; <select aria-label="当前项目"><option>默认项目</option></select></div>
+        <div class="content-body" id="ecs-scroll">
+          <div class="ecs-summary">
+            <section>
+              <header>项目概览 <small> | 项目ID: 16188</small><span>»</span></header>
+              <div class="ecs-score">总评：优</div>
+              <svg class="ecs-radar" viewBox="0 0 300 260" aria-label="架构、报警、资源、安全总评优">
+                <g fill="none" stroke="#c9cdd2"><circle cx="150" cy="130" r="81"/><circle cx="150" cy="130" r="61"/><circle cx="150" cy="130" r="41"/><circle cx="150" cy="130" r="21"/><path d="M69 130H231M150 49V211"/></g>
+                <path d="M150 49 231 130 150 211 69 130Z" fill="#5288ff" fill-opacity=".22" stroke="#5288ff" stroke-width="2"/>
+                <text x="150" y="32">架构</text><text x="258" y="134">报警</text><text x="150" y="236">资源</text><text x="42" y="134">安全</text>
+              </svg>
+              <div class="ecs-owners">项目负责人：<em>孙伟</em> ｜ 运维负责人：<em>zyun_admin</em></div>
+            </section>
+            <section>
+              <header>资源监测<span>»</span></header>
+              <div class="ecs-monitor">
+                <svg viewBox="0 0 280 200" aria-label="主机闲置率 0%">
+                  <path d="M41 187A114 114 0 1 1 239 187" fill="none" stroke="#f0f0f0" stroke-width="12"/>
+                  <g id="ecs-ticks"></g><text x="140" y="134" style="font-size:36px;fill:#ffa500">0%</text><text x="140" y="155" style="font-size:14px">主机闲置率</text>
+                </svg>
+                <div>预估浪费金额：<strong>￥<b>0.00</b></strong> 元/月<br>闲置主机：<b>0</b> 台<br>总主机：<b>0</b> 台</div>
+              </div>
+              <div class="ecs-alerts"><div>异常主机<br><b>0</b> 台</div><div>异常云盘<br><b>0</b> 台</div></div>
+            </section>
+            <div class="ecs-side">
+              <section><header>新产品快讯</header>
+                <div class="ecs-news">
+                  <p><time>03-23</time>“轻量应用型”虚拟机已上线，立即搭建云端助理OpenClaw！<mark>新产品</mark></p>
+                  <p><time>01-14</time>【数据库】MySQL、TiDB、PGSQL、MongoDB、Redis、Pika支持堡垒机授权连接<mark>新产品</mark></p>
+                  <p><time>01-07</time>【中间件】TiDB已支持“同城高可用”策略<mark>新产品</mark></p>
+                  <p><time>12-22</time>【中间件】Pulsar已支持“冷热分层存储”策略<mark>新产品</mark></p>
+                </div>
+              </section>
+              <section><header>消费情况</header><div class="ecs-cost">￥<b>0</b> 元/月</div></section>
+            </div>
+          </div>
+          <section class="ecs-details">
+            <div id="ecs-tabs"><button>安全管理</button><button>资源管理</button><button>成本管理</button><button id="ecs-refresh" aria-label="刷新">↻</button></div>
+            <div id="ecs-tables"></div>
+          </section>
+        </div>
+      </main>
+    </section>
+
+    <section id="ticket-page" hidden aria-label="客服与工单">
+      <aside class="sidebar">
+        <div class="sidebar-title">客服与工单</div>
+        <nav class="menu">
+          <button class="ticket-menu" id="ticket-new" title="提交工单">
+            <svg viewBox="0 0 18 18"><path d="M9 17H2V1h13v8M5 6h7M5 9h3m2 5 3-3 3 3m-3-3v6"/></svg><span>提交工单</span>
+          </button>
+          <button class="ticket-menu" id="ticket-history" title="工单记录">
+            <svg viewBox="0 0 18 18"><path d="M6 3H3v14h12V3h-3M6 3h2V1h2v2h2v2H6z"/></svg><span>工单记录</span>
+          </button>
+        </nav>
+        <button class="sidebar-collapse" aria-label="切换工单侧栏" aria-expanded="true"><svg viewBox="0 0 18 18"><path d="M1 3h16M1 15h16M7 9h10M5 6 2 9l3 3"/></svg></button>
+      </aside>
+      <main class="main-content">
+        <div class="page-title-bar"><h1 id="ticket-title">提交工单</h1><button class="page-title-doc" id="ticket-help">帮助文档</button></div>
+        <div class="content-body" id="ticket-scroll">
+          <div class="ticket-card">
+            <div class="ticket-steps" id="ticket-steps"><button type="button" data-ticket-step="catalog"><b>1</b>选择产品</button><i></i><button type="button" data-ticket-step="form"><b>2</b>填写信息并提交</button></div>
+            <div class="ticket-product-filter" id="ticket-product-filter">
+              <label for="ticket-product-search">产品筛选</label>
+              <div class="ticket-product-search"><input id="ticket-product-search" type="search" placeholder="输入产品名称，按回车筛选" autocomplete="off"><button type="button" id="ticket-product-search-btn">筛选</button></div>
+              <p id="ticket-product-result" hidden></p>
+            </div>
+            <div id="ticket-catalog"><div id="ticket-groups"></div><nav id="ticket-index" aria-label="产品分类"></nav></div>
+            <form id="ticket-form" hidden>
+              <p>已选产品：<strong id="ticket-product"></strong></p>
+              <label>工单标题<input class="form-input" name="subject" required maxlength="80" placeholder="请简要说明问题"></label>
+              <label>问题描述<textarea class="form-input" name="description" required maxlength="2000" placeholder="请描述问题现象、发生时间和影响范围"></textarea></label>
+              <button type="button" class="btn-default" id="ticket-back">上一步</button>
+              <button class="btn-primary">提交工单</button>
+            </form>
+            <div id="ticket-records" hidden><p>暂无工单记录</p></div>
+            <div id="ticket-guide" hidden>选择需要咨询的产品，填写工单标题和问题描述后提交。可在「工单记录」中查看本次演示提交的内容。</div>
+          </div>
+        </div>
+      </main>
+    </section>
+
     <div class="container" id="main-container">
       <!-- 左侧图标栏 -->
       <nav class="icon-bar">
@@ -2040,7 +2128,7 @@
     </section>
   </div>
 
-  <script src="app.js?v=20261116a"></script>
+  <script src="app.js?v=20261215"></script>
 </body>
 
 </html>

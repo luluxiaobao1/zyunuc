@@ -41,6 +41,8 @@
     dashPage.querySelectorAll('.dash-section').forEach(function (sec) { initTabs(sec); });
 
     function showDashboard() {
+      $('ecs-page').hidden = true;
+      $('ticket-page').hidden = true;
       dashPage.hidden = false;
       mainContainer.hidden = true;
       dashBtn.style.background = '#EEF6FF';
@@ -55,6 +57,17 @@
       dashBtn.style.color = '';
       dashBtn.style.borderColor = '';
     }
+
+    $('dash-res-body').addEventListener('click', function (event) {
+      if (!event.target.closest('a[href="#ecs-page"]')) return;
+      event.preventDefault();
+      hideDashboard();
+      $('ecs-page').hidden = false;
+      $('ecs-menu').querySelectorAll('details[open]').forEach(function (group) { group.open = false; });
+      $('ecs-menu').scrollTop = 0;
+      $('ecs-scroll').scrollTop = 0;
+      $('ecs-tabs').firstElementChild.click();
+    });
 
     dashBtn.addEventListener('click', function () {
       if (!dashPage.hidden) {
@@ -237,7 +250,8 @@
       var num = p.count > 0
         ? '<span class="dash-res-card2-count">' + p.count + '<span class="dash-res-card2-unit"> ' + escapeHtml(p.unit) + '</span></span>'
         : '<span class="dash-res-card2-desc" title="' + escapeHtml(p.desc || '') + '">' + escapeHtml(p.desc || '') + '</span>';
-      return '<a class="dash-res-card2' + (p.count > 0 ? '' : ' is-empty') + '" href="javascript:void(0)" title="' + escapeHtml(p.name) + '">' +
+      var target = p.abbr === 'ECS' ? '#ecs-page' : 'javascript:void(0)';
+      return '<a class="dash-res-card2' + (p.count > 0 ? '' : ' is-empty') + '" href="' + target + '" title="' + escapeHtml(p.name) + '">' +
         '<span class="dash-res-card2-ico" style="background:' + bg + '">' + escapeHtml(p.abbr) + '</span>' +
         '<span class="dash-res-card2-info">' +
         '<span class="dash-res-card2-name"><span class="dash-res-card2-name-text">' + escapeHtml(p.name) + '</span></span>' + num +
@@ -949,6 +963,8 @@
     if (!page || !entry) return;
 
     function openProfile(tabKey) {
+      $('ecs-page').hidden = true;
+      $('ticket-page').hidden = true;
       switchProfileTab(typeof tabKey === 'string' ? tabKey : 'account');
       // 总览页打开时先收起，避免两层叠加
       if (dashPage && !dashPage.hidden) {
@@ -1213,6 +1229,8 @@
 
     /* ---------- 打开页面 ---------- */
     function openOrg(tabKey) {
+      $('ecs-page').hidden = true;
+      $('ticket-page').hidden = true;
       // 收起总览页与个人信息页，避免多层叠加
       if (dashPage && !dashPage.hidden) {
         document.querySelectorAll('.nav-btn').forEach(function (b) {
@@ -4298,12 +4316,9 @@
   /* ==========================================================
      左侧「全部」产品与服务抽屉：从图标栏右侧向右滑出
      ========================================================== */
-  function initAllProductsDrawer() {
-    var trigger = document.querySelector('.icon-bar .icon-item.top');
-    if (!trigger) return;
-
+  function productColumns() {
     // badge: 'hot' | 'new'；fav: 是否已收藏（橙色星标）
-    var COLUMNS = [
+    return [
       [
         { title: '智能体', items: [
           { name: 'API市场 APIMKT', badge: 'hot' },
@@ -4388,6 +4403,12 @@
       ]
     ];
 
+  }
+
+  function initAllProductsDrawer() {
+    var trigger = document.querySelector('.icon-bar .icon-item.top');
+    if (!trigger) return;
+    var COLUMNS = productColumns();
     var STAR_SVG = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">' +
       '<path d="M8 1.6l1.95 3.95 4.35.63-3.15 3.07.74 4.33L8 11.53l-3.89 2.05.74-4.33L1.7 6.18l4.35-.63L8 1.6z"/></svg>';
 
@@ -4845,6 +4866,8 @@
     });
 
     function open(wb) {
+      $('ecs-page').hidden = true;
+      $('ticket-page').hidden = true;
       switchWb(typeof wb === 'string' ? wb : AGENT_WB);
       var dashPage = $('dashboard-page');
       if (dashPage && !dashPage.hidden) {
@@ -4875,5 +4898,257 @@
 
   initAgentWorkbench();
   initWorkbenchFlyout();
+
+  function initEcs() {
+    var menu = [
+      ['云服务器', 'M4 12a3 3 0 0 1 0-6 4.5 4.5 0 0 1 8.8 1A3 3 0 0 1 12 13M5 8h6v6H5zM5 11h6'],
+      ['云硬盘', 'M1 1h5v5H1zM1 10h5v5H1zM8 2h7M8 5h7M8 11h7M8 14h7'],
+      ['快照', 'M1 4h4l1-2h4l1 2h4v10H1zM11 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
+      ['镜像', 'M1 2h5v10H1zM10 2h5v10h-5zM2 15h12M4 5v4m8-4v4'],
+      ['主机回收站', 'M2 4h12M6 2h4M4 4v10h8V4M7 6v6m2-6v6'],
+      ['云硬盘回收站', 'M2 4h12M6 2h4M4 4v10h8V4M7 6v6m2-6v6'],
+      ['安全组', 'M8 1l6 3v5q-1 4-6 6-5-2-6-6V4zM5 5h6M5 8h6M5 11h6'],
+      ['弹性伸缩', 'M15 8a7 7 0 1 1-7-7M9 7l5-5m-5 0h5v5M7 9l-4 4'],
+      ['web服务器', 'M1 1h14v5H1zM1 8h14v6H1zM3 3h2M3 10h2'],
+      ['图床', 'M1 1h14v14H1zM1 11l4-4 4 4 3-3 3 3M10 4h2v2h-2z'],
+      ['托管集群服务', 'M2 4a6 3 0 1 0 12 0 6 3 0 1 0-12 0v8a6 3 0 0 0 12 0V4M2 8a6 3 0 0 0 12 0'],
+      ['代码发布（Furion）', 'M6 2H1v12h14V8M6 6 3 9l3 3m4-6 3 3-3 3M9 3h6m-3-3v6'],
+      ['定时任务管理', 'M7 14H1V2h12v5M3 5h8M3 8h4M15 11a4 4 0 1 1-8 0 4 4 0 1 1 8 0M11 9v2l2 1'],
+      ['定价和资源包', 'M2 2h12v13H2zM5 1v4m6-4v4M4 8h8M4 11h5'],
+      ['资源组详情', 'M1 1h3v14H1zM6 1h3v14H6zM10 2l3-1 2 13-3 1z']
+    ];
+    $('ecs-menu').innerHTML = menu.map(function (item, position) {
+      return '<div><svg viewBox="0 0 16 16"><path d="' + item[1] + '"/></svg>' + item[0] +
+        (position === 7 || position === 8 ? '<span>›</span>' : '') + '</div>';
+    }).join('');
+    var relatedProducts = [
+      { name: '云硬盘 CDS', items: ['云硬盘', '快照', '云硬盘回收站', '定价和资源包', '资源组详情'] },
+      { name: '专有网络 VPC', items: ['专有网络', '子网', '路由表', '安全组', '资源组详情'] },
+      { name: '负载均衡 SLB', items: ['负载均衡实例', '监听器', '后端服务器组', '资源组详情'] },
+      { name: '弹性公网 EIP', items: ['弹性公网 IP', '共享带宽', '定价和资源包', '资源组详情'] }
+    ];
+    var icons = new Map(menu);
+    icons.set('专有网络', 'M6 1h4v4H6zM1 11h4v4H1zM11 11h4v4h-4zM8 5v3M3 11V8h10v3');
+    icons.set('子网', 'M1 1h5v5H1zM10 10h5v5h-5zM6 3h7v7M3 6v7h7');
+    icons.set('路由表', 'M1 5h13l-3-3m4 9H2l3 3');
+    icons.set('负载均衡实例', 'M1 6h4v4H1zM11 1h4v4h-4zM11 11h4v4h-4zM5 8h3M11 3H8v10h3');
+    icons.set('监听器', 'M8 14V8M5 5a4 4 0 0 0 0 6m6-6a4 4 0 0 1 0 6M3 3a7 7 0 0 0 0 10M13 3a7 7 0 0 1 0 10');
+    icons.set('后端服务器组', icons.get('web服务器'));
+    icons.set('弹性公网 IP', 'M1 8a7 7 0 1 0 14 0 7 7 0 1 0-14 0h14M8 1C4 4 4 12 8 15 12 12 12 4 8 1Z');
+    icons.set('共享带宽', 'M4 14V2L1 5m3-3 3 3m5-3v12l-3-3m3 3 3-3');
+    var related = document.createElement('section');
+    related.className = 'ecs-related';
+    related.innerHTML = '<h2>相关产品</h2>';
+    relatedProducts.forEach(function (product) {
+      var group = document.createElement('details');
+      var summary = document.createElement('summary');
+      summary.textContent = product.name;
+      group.appendChild(summary);
+      product.items.forEach(function (label) {
+        var row = document.createElement('div');
+        if (icons.has(label)) {
+          row.innerHTML = '<svg aria-hidden="true" viewBox="0 0 16 16"><path d="' + icons.get(label) + '"/></svg>';
+        }
+        row.append(label);
+        group.appendChild(row);
+      });
+      group.addEventListener('toggle', function () {
+        if (group.open) group.scrollIntoView({ block: 'nearest' });
+      });
+      related.appendChild(group);
+    });
+    if (relatedProducts.length) $('ecs-menu').appendChild(related);
+    $('ecs-star').addEventListener('click', function () {
+      var selected = this.getAttribute('aria-pressed') !== 'true';
+      this.setAttribute('aria-pressed', selected);
+      this.textContent = selected ? '★' : '☆';
+    });
+    var ticks = '';
+    for (var tick = 0; tick <= 20; tick++) {
+      var angle = tick * 12 - 120;
+      var radians = angle * Math.PI / 180;
+      ticks += '<path transform="rotate(' + angle + ' 140 130)" d="M140 23v' + (tick % 4 ? 7 : 12) + '" stroke="#8599af"/>';
+      if (tick % 4 === 0) ticks += '<text x="' + (140 + 86 * Math.sin(radians)) + '" y="' + (134 - 86 * Math.cos(radians)) + '">' + tick * 5 + '</text>';
+    }
+    $('ecs-ticks').innerHTML = ticks;
+    var tabs = $('ecs-tabs').querySelectorAll('button:not(#ecs-refresh)');
+    function table(title, columns, message) {
+      return '<h3>' + title + '</h3><table><thead><tr><th>' + columns.join('</th><th>') +
+        '</th></tr></thead><tbody><tr><td colspan="' + columns.length + '">' + message + '</td></tr></tbody></table>';
+    }
+    var fields = ['等级', '漏洞类型', '发现时间', '漏洞联系人', '操作'];
+    var healthy = '您的机器整体表现健康，暂无漏洞及风险，请继续保持！';
+    var panels = [
+      table('Server漏洞', ['主机名/IP'].concat(fields), healthy) + table('Web 漏洞', ['URL'].concat(fields), healthy),
+      table('云服务器', ['主机名/IP', '配置', '状态', '创建时间', '负责人', '操作'], '暂无云服务器'),
+      table('消费明细', ['产品', '资源名称', '计费方式', '账期', '金额', '操作'], '暂无消费记录')
+    ];
+    tabs.forEach(function (tab, position) {
+      tab.addEventListener('click', function () {
+        tabs.forEach(function (item) { item.classList.toggle('active', item === tab); });
+        $('ecs-tables').innerHTML = panels[position];
+      });
+    });
+    $('ecs-refresh').addEventListener('click', function () {
+      $('ecs-tabs').querySelector('.active').click();
+      toast('已刷新');
+    });
+    document.querySelectorAll('.menu-link[data-page]').forEach(function (link) {
+      link.addEventListener('click', function () { $('ecs-page').hidden = true; });
+    });
+  }
+  initEcs();
+
+  function initTickets() {
+    var page = $('ticket-page');
+    var scroll = $('ticket-scroll');
+    var catalog = $('ticket-catalog');
+    var groups = $('ticket-groups');
+    var index = $('ticket-index');
+    var form = $('ticket-form');
+    var records = $('ticket-records');
+    var steps = $('ticket-steps');
+    var productSearch = $('ticket-product-search');
+    var productResult = $('ticket-product-result');
+    var categories = productColumns().flat();
+    var order = ['智能体', 'Serverless', '计算', '数据库', '存储', '大数据', 'AI开发', '媒体云', '数智应用'];
+
+    function show(view) {
+      var history = view === 'history';
+      $('ticket-title').textContent = history ? '工单记录' : '提交工单';
+      $('ticket-new').classList.toggle('active', !history);
+      $('ticket-history').classList.toggle('active', history);
+      steps.hidden = history;
+      steps.classList.toggle('filling', view === 'form');
+      $('ticket-product-filter').hidden = view !== 'catalog';
+      catalog.hidden = view !== 'catalog';
+      form.hidden = view !== 'form';
+      records.hidden = !history;
+      $('ticket-guide').hidden = true;
+      scroll.scrollTop = 0;
+      if (!catalog.hidden) highlight(0);
+    }
+
+    function highlight(selected) {
+      Array.from(index.children).forEach(function (button, position) {
+        button.classList.toggle('active', position === selected);
+      });
+    }
+
+    var sections = [];
+    order.forEach(function (title, position) {
+      var category = categories.find(function (group) { return group.title === title; });
+      var section = document.createElement('section');
+      section.innerHTML = '<h2>' + title + '</h2><div class="ticket-grid"></div>';
+      category.items.forEach(function (item) {
+        if (['云短信 SMS', '域名管理 DNS', '证书管理 SSL'].includes(item.name)) return;
+        var name = item.name === '文件系统 PoleFS' ? '文件存储 CEPHFS' : item.name;
+        var button = document.createElement('button');
+        button.textContent = name;
+        button.dataset.productName = name.toLowerCase();
+        if (item.badge) {
+          var badge = document.createElement('span');
+          badge.className = 'apd-badge apd-badge--' + item.badge;
+          badge.textContent = item.badge === 'hot' ? 'Hot' : 'New';
+          button.appendChild(badge);
+        }
+        button.addEventListener('click', function () {
+          $('ticket-product').textContent = name;
+          show('form');
+          form.elements.subject.focus();
+        });
+        section.lastElementChild.appendChild(button);
+      });
+      groups.appendChild(section);
+      sections.push({ title: title, section: section, buttons: Array.from(section.querySelectorAll('.ticket-grid button')) });
+      var link = document.createElement('button');
+      link.textContent = title;
+      link.addEventListener('click', function () {
+        section.scrollIntoView({ block: 'start' });
+        highlight(position);
+      });
+      index.appendChild(link);
+    });
+
+    function applyProductFilter() {
+      var query = productSearch.value.trim().toLowerCase();
+      var matched = 0;
+      sections.forEach(function (entry, position) {
+        var sectionMatched = 0;
+        entry.buttons.forEach(function (button) {
+          var isMatch = !query || button.dataset.productName.indexOf(query) > -1;
+          button.hidden = !isMatch;
+          if (isMatch) sectionMatched++;
+        });
+        entry.section.hidden = !sectionMatched;
+        index.children[position].hidden = !sectionMatched;
+        matched += sectionMatched;
+      });
+      productResult.hidden = !query;
+      productResult.textContent = query ? (matched ? '找到 ' + matched + ' 个相关产品' : '未找到相关产品') : '';
+      var firstVisible = sections.findIndex(function (entry) { return !entry.section.hidden; });
+      highlight(firstVisible < 0 ? 0 : firstVisible);
+    }
+
+    productSearch.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') { event.preventDefault(); applyProductFilter(); }
+    });
+    $('ticket-product-search-btn').addEventListener('click', applyProductFilter);
+    steps.querySelector('[data-ticket-step="catalog"]').addEventListener('click', function () { show('catalog'); });
+    steps.querySelector('[data-ticket-step="form"]').addEventListener('click', function () {
+      if ($('ticket-product').textContent) show('form');
+      else toast('请先选择产品');
+    });
+
+    scroll.addEventListener('scroll', function () {
+      if (catalog.hidden || page.hidden) return;
+      var top = scroll.getBoundingClientRect().top + 20;
+      var current = 0;
+      Array.from(groups.children).forEach(function (section, position) {
+        if (section.getBoundingClientRect().top <= top) current = position;
+      });
+      if (scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 1) highlight(current);
+    });
+
+    document.querySelectorAll('a[href="#ticket-page"]').forEach(function (entry) {
+      entry.addEventListener('click', function (event) {
+        event.preventDefault();
+        if (!$('dashboard-page').hidden) document.querySelector('.nav-btn:not(.rg-switch-btn)').click();
+        $('profile-page').hidden = $('org-page').hidden = $('agent-wb-page').hidden = true;
+        $('ecs-page').hidden = true;
+        page.hidden = false;
+        show('catalog');
+      });
+    });
+    document.querySelectorAll('.menu-link[data-page]').forEach(function (link) {
+      link.addEventListener('click', function () { page.hidden = true; });
+    });
+    page.querySelector('.sidebar-collapse').addEventListener('click', function () {
+      this.setAttribute('aria-expanded', String(!page.classList.toggle('collapsed')));
+    });
+    $('ticket-help').addEventListener('click', function () {
+      $('ticket-guide').hidden = !$('ticket-guide').hidden;
+      scroll.scrollTop = 0;
+    });
+    $('ticket-new').addEventListener('click', function () { show('catalog'); });
+    $('ticket-back').addEventListener('click', function () { show('catalog'); });
+    $('ticket-history').addEventListener('click', function () { show('history'); });
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var subject = form.elements.subject.value.trim();
+      var description = form.elements.description.value.trim();
+      if (!subject || !description) { toast('请填写工单标题和问题描述'); return; }
+      var record = document.createElement('article');
+      record.innerHTML = '<strong></strong><p></p>';
+      record.firstChild.textContent = $('ticket-product').textContent + ' · ' + subject;
+      record.lastChild.textContent = description;
+      records.querySelector(':scope > p').hidden = true;
+      records.prepend(record);
+      form.reset();
+      show('history');
+      toast('工单已提交（演示）');
+    });
+  }
+  initTickets();
 
 })();
