@@ -1,0 +1,1891 @@
+/* ==========================================================
+   账单概览 页面样式
+   公共部分见 ../shared/base.css（必须先于本文件加载）
+   ========================================================== */
+
+#ss-bu-trigger,
+#ss-rg-bu-trigger,
+#ss-rg-trigger {
+  min-width: 190px;
+}
+
+.ms-trigger {
+  height: 32px;
+  min-width: 160px;
+  padding: 0 32px 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  background: var(--card-background);
+  font-size: 14px;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.2s ease;
+  user-select: none;
+  white-space: nowrap;
+  position: relative;
+}
+
+.ms-trigger:hover {
+  border-color: var(--primary-color);
+}
+
+.ms-trigger.has-selection {
+  color: var(--text-primary);
+}
+
+.ms-placeholder {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms-arrow {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  color: var(--text-tertiary);
+  pointer-events: none;
+  transition: transform 0.2s ease;
+}
+
+/* 清空按钮：有选中项且悬停在筛选框上时替代箭头显示 */
+.ms-clear {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.ms-clear:hover {
+  color: var(--text-secondary);
+}
+
+.ms-trigger.has-selection:hover .ms-clear {
+  display: flex;
+}
+
+.ms-trigger.has-selection:hover .ms-arrow {
+  opacity: 0;
+}
+
+.ms-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 200px;
+  background: var(--card-background);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: 999;
+  padding: 4px 0;
+}
+
+.ms-dropdown.open {
+  display: block;
+}
+
+/* 多选下拉超出上限的提示 */
+.ms-limit-tip {
+  padding: 6px 14px;
+  font-size: 12px;
+  color: #E23C39;
+  background: #FDF3F2;
+}
+
+.ms-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 14px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.ms-option:hover {
+  background: #F5F7FA;
+}
+
+.ms-option.checked {
+  color: var(--primary-color);
+}
+
+.ms-check {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  flex-shrink: 0;
+  position: relative;
+  transition: all 0.15s ease;
+  background: #fff;
+}
+
+.ms-option.checked .ms-check {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.ms-option.checked .ms-check::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 5px;
+  width: 4px;
+  height: 2px;
+  border-left: 1.5px solid #fff;
+  border-bottom: 1.5px solid #fff;
+  transform: rotate(-45deg) translateY(-2px);
+}
+
+.ms-all {
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 2px;
+  font-weight: 500;
+}
+
+/* 单选项：无勾选框，选中态高亮 */
+.ss-option.selected {
+  color: var(--primary-color);
+  background: #F0F6FF;
+  font-weight: 500;
+}
+
+/* 必填单选：左上角红色星号标记，且不提供「全部」选项 */
+.singleselect.required-field::before {
+  content: '*';
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #E23C39;
+  font-size: 14px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.singleselect.required-field {
+  margin-left: 6px;
+}
+
+/* 必填未选中：边框飘红提示 */
+.singleselect.is-invalid .ms-trigger,
+.singleselect.is-invalid .ms-trigger:hover {
+  border-color: #E23C39;
+}
+
+.breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+.breadcrumb {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.breadcrumb .sep {
+  margin: 0 var(--spacing-sm);
+  color: var(--text-tertiary);
+}
+
+.breadcrumb .current {
+  color: var(--text-primary);
+}
+
+.doc-link {
+  margin-left: auto;
+  color: var(--primary-color);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.panel {
+  background: var(--card-background);
+  border: 1px solid var(--border-light);
+  padding: var(--spacing-xl);
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xxl);
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: var(--spacing-xl);
+}
+
+.tab {
+  position: relative;
+  padding: 0 0 12px;
+  font-size: 14px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.tab:hover {
+  color: var(--primary-color);
+}
+
+.tab.active {
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+.tab.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--primary-color);
+}
+
+
+/* ============ 视图分段控件：日报表 / 月报表 / 日趋势 / 月趋势 ============ */
+/* 与上方维度 Tab 视觉区分：胶囊描边而非下划线，避免两层切换器混淆 */
+.view-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  /* 位于 filter-bar 内，与后续筛选项同行 */
+  flex: none;
+  margin-right: var(--spacing-sm);
+  background: var(--bg-gray);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius-md);
+}
+
+.seg-btn {
+  height: 26px;
+  padding: 0 var(--spacing-lg);
+  border: none;
+  background: transparent;
+  border-radius: var(--border-radius-sm);
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.seg-btn:hover {
+  color: var(--primary-color);
+}
+
+.seg-btn.active {
+  background: var(--card-background);
+  color: var(--primary-color);
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(49, 49, 71, 0.12);
+}
+
+/* 表格上方工具条：企业账单的「按产品 / 按结算单元」粒度切换 */
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+/* 工具条右侧区域：筛选框+导出按钮+本期改动徽标，挤到右侧 */
+.table-toolbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-left: auto;
+}
+
+.group-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  background: var(--bg-gray);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius-md);
+}
+
+/* 报表列表实体筛选（产品 / 结算单元 / 资源组）多选下拉 */
+.report-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.report-filter .report-filter-label {
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.report-filter .ms-trigger {
+  height: 30px;
+  min-width: 140px;
+}
+
+.report-filter .report-filter-dropdown {
+  min-width: 200px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+/* 提示条 */
+.notice {
+  background: #FEF2F2;
+  border: 1px solid #FBDCDC;
+  border-radius: var(--border-radius-sm);
+  padding: var(--spacing-md) var(--spacing-lg);
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-xl);
+}
+
+/* 筛选栏 */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  margin-bottom: var(--spacing-xl);
+}
+
+.select,
+.input,
+.date-range {
+  height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  background: var(--card-background);
+  font-size: 14px;
+  color: var(--text-primary);
+  font-family: inherit;
+  transition: border-color 0.2s ease;
+}
+
+.select:focus,
+.input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.select {
+  appearance: none;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5L6 8.5L10 4.5' stroke='%238C9AAE' stroke-width='1.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px;
+  cursor: pointer;
+}
+
+.w-sm {
+  width: 130px;
+}
+
+.w-md {
+  width: 190px;
+}
+
+.w-lg {
+  width: 230px;
+}
+
+.date-range {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  width: 400px;
+  position: relative;
+  cursor: pointer;
+}
+
+/* 面板展开时输入框保持高亮 */
+.date-range.active {
+  border-color: var(--primary-color);
+}
+
+/* ============ 日期区间选择面板 ============ */
+.dp-pop {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 60;
+  min-width: 260px;
+  padding: var(--spacing-md);
+  background: var(--card-background);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  box-shadow: 0 4px 12px rgba(49, 49, 71, 0.16);
+  cursor: default;
+}
+
+.dp-pop.open {
+  display: block;
+}
+
+/* 起止双面板：左右两栏并排 */
+.dp-pop-range {
+  min-width: 520px;
+  padding: 0;
+}
+
+.date-range.picker-month .dp-pop-range {
+  min-width: 440px;
+}
+
+.dp-panes {
+  display: flex;
+  align-items: stretch;
+}
+
+.dp-panes-sep {
+  width: 1px;
+  background: var(--border-light);
+  flex: none;
+}
+
+.dp-pane {
+  flex: 1;
+  min-width: 0;
+  padding: var(--spacing-md);
+  cursor: pointer;
+}
+
+/* 当前正在编辑的一侧：整栏浅底 + 标签高亮 */
+.dp-pane.active {
+  background: #F7FAFF;
+}
+
+.dp-pane-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  font-size: 12px;
+  color: var(--text-tertiary);
+  padding-bottom: var(--spacing-sm);
+}
+
+.dp-pane-label b {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.dp-pane.active .dp-pane-label,
+.dp-pane.active .dp-pane-label b {
+  color: var(--primary-color);
+}
+
+.dp-head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.dp-title {
+  flex: 1;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.dp-nav {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius-sm);
+  color: var(--text-tertiary);
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.dp-nav:hover {
+  background: var(--tag-bg);
+  color: var(--primary-color);
+}
+
+.dp-nav-ph {
+  width: 24px;
+}
+
+.dp-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  font-size: 12px;
+  color: var(--text-tertiary);
+  text-align: center;
+  margin-bottom: 2px;
+}
+
+.dp-grid {
+  display: grid;
+  gap: 2px;
+}
+
+.dp-grid-month {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.dp-grid-day {
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.dp-cell {
+  height: 28px;
+  min-width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--text-primary);
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.dp-grid-month .dp-cell {
+  height: 32px;
+}
+
+.dp-cell:hover {
+  background: var(--tag-bg);
+  color: var(--primary-color);
+}
+
+/* 区间内 */
+.dp-cell.in {
+  background: var(--tag-bg);
+  color: var(--primary-color);
+}
+
+/* 区间端点 */
+.dp-cell.edge {
+  background: var(--primary-color);
+  color: #fff;
+}
+
+/* 当前编辑侧的端点：加一圈描边强调焦点 */
+.dp-cell.edge.focus {
+  box-shadow: 0 0 0 2px rgba(0, 102, 255, 0.28);
+}
+
+.dp-cell.dp-blank {
+  cursor: default;
+  background: transparent;
+}
+
+.dp-foot {
+  margin-top: 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-top: 1px solid var(--border-light);
+  font-size: 12px;
+  color: var(--text-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.dp-presets {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.dp-preset {
+  padding: 3px 10px;
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--primary-color);
+  background: var(--tag-bg);
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dp-preset:hover {
+  border-color: var(--primary-color);
+}
+
+.dp-foot-tip {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+/* 校验失败：面板底部的错误文案 */
+.dp-foot-tip.is-error {
+  color: var(--danger-color, #E0533D);
+}
+
+.dp-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.dp-reset {
+  padding: 4px 12px;
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+}
+
+.dp-reset:hover {
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+/* 确认当前起止区间 */
+.dp-ok {
+  flex: none;
+  padding: 4px 14px;
+  font-size: 12px;
+  font-family: inherit;
+  color: #fff;
+  background: var(--primary-color);
+  border: none;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+}
+
+.dp-ok[disabled] {
+  background: var(--border-color);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+/* 控件宽度随账期粒度自适应：月区间比日区间短 */
+.date-range.picker-month {
+  width: 230px;
+}
+
+.date-range.picker-day {
+  width: 290px;
+}
+
+/* ============ 单个账期控件（日报表 / 月报表）============ */
+.date-ctl {
+  display: inline-flex;
+  align-items: center;
+}
+
+.date-single {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  height: 32px;
+  padding: 0 var(--spacing-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  background: var(--card-background);
+  position: relative;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.date-single:hover {
+  border-color: var(--primary-color);
+}
+
+.date-single.picker-month {
+  width: 150px;
+}
+
+.date-single.picker-day {
+  width: 180px;
+}
+
+.date-single input {
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text-primary);
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.date-single .cal {
+  width: 16px;
+  height: 16px;
+  color: var(--text-tertiary);
+  flex: none;
+}
+
+/* 单选面板为单栏，无需区间面板的双栏宽度 */
+.date-single .dp-pop {
+  min-width: 268px;
+}
+
+.date-range input {
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text-primary);
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+}
+
+.date-range input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.date-range .tilde {
+  color: var(--text-tertiary);
+}
+
+.date-range .cal {
+  width: 16px;
+  height: 16px;
+  color: var(--text-tertiary);
+}
+
+.btn {
+  height: 32px;
+  padding: 6px 12px;
+  border-radius: var(--border-radius-md);
+  font-size: 14px;
+  font-family: inherit;
+  border: 1px solid var(--bg-gray);
+  background: var(--bg-gray);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn:active {
+  background: #E8E8E8;
+}
+
+.btn-primary {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #fff;
+  min-width: 72px;
+}
+
+.btn-primary:hover {
+  background: #0059DE;
+  border-color: #0059DE;
+}
+
+.btn-text {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-primary);
+}
+
+.btn-text:hover {
+  color: var(--primary-color);
+  background: transparent;
+}
+
+.btn-link {
+  background: transparent;
+  border-color: transparent;
+  color: var(--primary-color);
+}
+
+/* 导出数据按钮：放在列表/趋势图模块右上角 */
+.btn-export {
+  height: 30px;
+  padding: 0 var(--spacing-md);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* 账期跨度上限提示 */
+.range-tip {
+  font-size: 12px;
+  color: #E8963C;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.range-tip.visible {
+  opacity: 1;
+}
+
+/* 校验失败：筛选栏上的错误提示 */
+.range-tip.is-error {
+  color: var(--danger-color, #E0533D);
+}
+
+/* 图表：左侧曲线区自适应，右侧图例固定宽度并可纵向滚动 */
+.chart-section {
+  margin-bottom: var(--spacing-xl);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-lg);
+}
+
+/* 右侧栏：账单分析入口 + 图例，整体与曲线区顶部对齐 */
+.chart-side {
+  flex: 0 0 200px;
+  width: 200px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  border-left: 1px solid var(--border-light);
+}
+
+.chart-legend {
+  flex: 0 1 auto;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-sm) var(--spacing-md);
+}
+
+.chart-legend:empty {
+  display: none;
+}
+
+/* 图例分组标题：总账 / 产品 */
+.legend-group-title {
+  width: 100%;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  padding-top: 2px;
+}
+
+.legend-group-title:not(:first-child) {
+  margin-top: var(--spacing-xs);
+  padding-top: var(--spacing-sm);
+  border-top: 1px dashed var(--border-light);
+}
+
+/* 图例项可点击切换对应曲线显隐 */
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+  padding: 1px 2px;
+  border-radius: var(--border-radius-sm);
+  user-select: none;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.legend-item:hover {
+  background: var(--tag-bg);
+}
+
+.legend-item:focus-visible {
+  outline: 1px solid var(--primary-color);
+  outline-offset: 0;
+}
+
+/* 隐藏态：线条与文字一起褪色，保留可点击回来的提示 */
+.legend-item.hidden {
+  opacity: 0.42;
+}
+
+.legend-item.hidden .legend-text {
+  color: var(--text-tertiary);
+  text-decoration: line-through;
+}
+
+.legend-item .legend-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legend-line {
+  display: inline-block;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 1px;
+  background: #B6BFCC;
+  position: relative;
+}
+
+.legend-line::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: #fff;
+  color: inherit;
+}
+
+.legend-item .legend-line {
+  color: var(--line-color, #B6BFCC);
+}
+
+/* 图例条数超出上限时的说明 */
+.legend-note {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  line-height: 1.4;
+  padding-top: var(--spacing-xs);
+  border-top: 1px dashed var(--border-light);
+  width: 100%;
+}
+
+.chart-wrap {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  /* 悬停浮层以此为定位基准 */
+  position: relative;
+}
+
+.chart-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ============ 趋势图悬停提示 ============ */
+.chart-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  min-width: 150px;
+  max-width: 300px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  box-shadow: 0 4px 14px rgba(49, 49, 71, 0.16);
+  font-size: 12px;
+  color: var(--text-primary);
+  /* 浮层不能吃掉鼠标事件，否则会与 svg 的 mousemove 相互抢焦点导致闪烁 */
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.chart-tip.visible {
+  opacity: 1;
+}
+
+.chart-tip-head {
+  font-weight: 500;
+  color: var(--text-primary);
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.chart-tip-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.chart-tip-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.chart-tip-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+}
+
+/* 金额右对齐 + 等宽数字，多行时小数点对齐便于比对 */
+.chart-tip-val {
+  flex: none;
+  margin-left: var(--spacing-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.chart-tip-row.is-total {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-light);
+}
+
+.chart-tip-row.is-total .chart-tip-name,
+.chart-tip-row.is-total .chart-tip-val {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.chart-empty {
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8C9AAE;
+  font-size: 13px;
+}
+
+.empty-cell {
+  text-align: center;
+  color: #8C9AAE;
+  padding: 48px 0 !important;
+}
+
+/* 表格 */
+.table-wrap {
+  border-top: 1px solid var(--border-light);
+  overflow-x: auto;
+}
+
+/* ============ 报表视图（日报表 / 月报表）============ */
+/* 账期概览卡片：上方一行为账期 + 状态 + 账单分析入口，
+   下方为四个指标格（应付合计 / 欠费 / 涉及结算单元 / 涉及产品）。
+   应付合计下方挂环比上一账期。合计原本在表格 tfoot，现上移到此处。 */
+.period-card {
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+  background: var(--bg-gray);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius-md);
+}
+
+.period-card:empty {
+  display: none;
+}
+
+/* 卡片头部：账期 + 状态在左，账单分析入口在右 */
+.period-head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.period-head-label {
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.period-head-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 指标区：三张独立白卡横排（应付金额 / 涉及产品与结算单元 / 欠费金额）。
+   按内容量分配宽度：应付金额（长数字 + 环比）最宽、涉及产品/结算单元居中、欠费金额最窄，
+   避免中间卡内容过少产生大块留白。 */
+.period-metrics {
+  display: grid;
+  grid-template-columns: minmax(210px, 1.3fr) minmax(200px, 1fr) minmax(160px, 0.9fr);
+  gap: var(--spacing-md);
+  padding-top: var(--spacing-md);
+}
+
+/* 结算单元 / 资源组账单无欠费卡，仅应付金额 + 涉及范围两张卡横排 */
+.period-metrics.has-2 {
+  grid-template-columns: minmax(210px, 1.2fr) minmax(200px, 1fr);
+}
+
+@media (max-width: 1180px) {
+  .period-metrics {
+    grid-template-columns: repeat(2, minmax(190px, 1fr));
+  }
+}
+
+/* 涉及产品/结算单元合并卡内的数字排版 */
+.period-cover {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* 数字前的单位文案（产品 / 结算单元）：小字号 + 浅灰，弱化强调数字 */
+.period-cover-label {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-tertiary);
+  margin-right: 4px;
+}
+
+.period-cover-sep {
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+.period-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  min-width: 0;
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--card-background);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius-md);
+}
+
+/* 圆角方形图标底：淡蓝底 + 品牌色线稿 */
+.period-ico {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--border-radius-sm);
+  background: var(--tag-bg);
+  color: var(--primary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.period-ico svg {
+  width: 18px;
+  height: 18px;
+}
+
+.period-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.period-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.period-value {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+/* 金额与其他数值同字号，卡片间保持视觉齐平 */
+.period-amount {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* 卡内补充说明（如「该账期尚未结算完成」） */
+.period-sub {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 涉及范围数字：只展示「n 个」，不再罗列具体名称 */
+
+.cover-link {
+  color: var(--primary-color);
+  text-decoration: none;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+}
+
+.cover-link:hover {
+  border-bottom-color: currentColor;
+}
+
+/* 环比上一账期：涨为红（花得更多）、跌为绿，与账单语境一致。
+   并入「应付金额合计」卡，作小字说明，箭头跟在百分比之后。 */
+.period-mom-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.period-mom-sub-ico {
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+
+.period-mom-sub.is-up {
+  color: var(--error-color);
+}
+
+.period-mom-sub.is-down {
+  color: #4C9E2F;
+}
+
+.period-mom-sub.is-flat {
+  color: var(--text-tertiary);
+}
+
+/* 对比的是哪个账期，跟在百分比后的小字 */
+.period-mom-base {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 表格内的环比：挂在应付金额下方，小字 */
+.cell-mom {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cell-mom-ico {
+  width: 9px;
+  height: 9px;
+  flex: none;
+}
+
+.cell-mom.is-up {
+  color: var(--error-color);
+}
+
+.cell-mom.is-down {
+  color: #4C9E2F;
+}
+
+.cell-mom.is-flat {
+  color: var(--text-tertiary);
+}
+
+/* 应付金额单元格：金额一行，环比一行 */
+.cell-pay {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* 占比：数字 + 细条形图，便于横向比较各行权重 */
+.cell-share {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.share-bar {
+  width: 60px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-light);
+  overflow: hidden;
+}
+
+.share-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--primary-color);
+}
+
+/* 占比列表头：文案 + 问号提示图标，说明该维度下占比的分母口径（与账单分析页同款） */
+.top-share-head {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+/* 图标为提示气泡的锚点与触发区 */
+.top-tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  outline: none;
+}
+
+.top-help-ico {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--text-tertiary);
+  transition: color 0.15s ease;
+}
+
+.top-tip:hover .top-help-ico,
+.top-tip.open .top-help-ico,
+.top-tip:focus-visible .top-help-ico {
+  color: var(--primary-color);
+}
+
+/* 气泡：默认隐藏，hover 或点击固定时显示。
+   贴着图标右下方展开并右对齐，避免在表格最右列被容器裁掉。 */
+.top-tip-bubble {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: -6px;
+  z-index: 20;
+  width: max-content;
+  max-width: 200px;
+  padding: 6px 10px;
+  border-radius: var(--border-radius-sm);
+  background: rgba(49, 49, 71, 0.92);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 2px 8px rgba(49, 49, 71, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-2px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+}
+
+/* 气泡尖角 */
+.top-tip-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  right: 8px;
+  border: 4px solid transparent;
+  border-bottom-color: rgba(49, 49, 71, 0.92);
+}
+
+.top-tip:hover .top-tip-bubble,
+.top-tip.open .top-tip-bubble,
+.top-tip:focus-visible .top-tip-bubble {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* ============ 账单状态 / 账期状态 ============ */
+/* 四态：出账中（进行中）→ 未结算（待处理）→ 未结清（欠款）/ 已结清（完成） */
+.period-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.period-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.bill-status {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.s-billing {
+  color: #5C6B80;
+}
+
+.period-status.s-billing {
+  background: #EEF1F5;
+}
+
+.s-unsettled {
+  color: #C97A11;
+}
+
+.period-status.s-unsettled {
+  background: #FFF6E8;
+}
+
+.s-unpaid {
+  color: var(--error-color);
+}
+
+.period-status.s-unpaid {
+  background: #FEECEC;
+}
+
+.s-settled {
+  color: #4C9E2F;
+}
+
+.period-status.s-settled {
+  background: #F0F9EB;
+}
+
+/* 金额列右对齐并使用等宽数字，便于纵向比对 */
+.report-table .col-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 应付金额即下钻入口：数字本身可点击，进入该产品的计费明细 */
+.pay-link {
+  color: var(--primary-color);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pay-link:hover {
+  text-decoration: underline;
+}
+
+/* 卡片里的欠费合计：有欠费时用错误色提示 */
+.period-amount.is-owed {
+  color: var(--error-color);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+thead th {
+  padding: var(--spacing-lg) var(--spacing-md);
+  text-align: left;
+  font-weight: 400;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-light);
+}
+
+tbody td {
+  padding: var(--spacing-lg) var(--spacing-md);
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-primary);
+}
+
+tbody tr:hover {
+  background: #FAFCFF;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 0;
+}
+
+.help-ico {
+  width: 14px;
+  height: 14px;
+  margin-left: 4px;
+  color: var(--text-tertiary);
+  vertical-align: -2px;
+}
+
+
+.status-paid {
+  color: var(--success-color);
+}
+
+.op-links {
+  display: flex;
+  gap: var(--spacing-lg);
+}
+
+.op-links a {
+  color: var(--primary-color);
+  text-decoration: none;
+}
+
+.op-links a:hover {
+  text-decoration: underline;
+}
+
+/* 右侧浮动条 */
+.float-bar {
+  position: fixed;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  z-index: 100;
+}
+
+.float-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-background);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 2px 6px rgba(49, 49, 71, 0.12);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.float-btn:hover {
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.float-btn.primary {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #fff;
+}
+
+.float-btn.ai {
+  background: linear-gradient(135deg, #2e8cff, #0066FF);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 「本期改动」徽标：与左侧菜单 shared/shell.css 的 .change-badge 保持同一视觉 */
+.change-badge {
+  flex: none;
+  padding: 0 4px;
+  height: 16px;
+  line-height: 15px;
+  font-size: 10px;
+  font-weight: 500;
+  color: #D97706;
+  background: #FEF3C7;
+  border: 1px solid #FDE2A7;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+/* ============ 趋势视图：总账趋势区块 + 拆分模块 ============
+   趋势视图整体由 JS 渲染进 .trend-box（即 #chartbox-*）。
+   区块层次：灰底卡片（trend-block / trend-module）承载白底内容卡，
+   与报表视图 period-card 的灰底白卡风格保持一致。 */
+
+/* 总账趋势区块：标题行 + 统计卡 + 双序列趋势图 */
+.trend-block {
+  background: var(--bg-gray);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.trend-block-head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  padding-bottom: var(--spacing-sm);
+}
+
+/* 总账趋势区块头部：导出按钮靠右 */
+.trend-block-head .btn-export {
+  margin-left: auto;
+}
+
+.trend-block-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.trend-block-sub {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+/* 总账趋势图卡片（统计卡已随需求移除，仅保留趋势图卡片） */
+.trend-chart-card {
+  background: var(--card-background);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-lg);
+}
+
+.trend-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  padding-bottom: var(--spacing-sm);
+}
+
+.trend-chart-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* 图中双序列图例：蓝=应付金额柱，紫=环比折线 */
+.trend-chart-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.tcl-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.tcl-line {
+  flex: none;
+  width: 22px;
+  height: 2px;
+  border-radius: 1px;
+  background: #B6BFCC;
+}
+
+.tcl-amount {
+  height: 10px;
+  width: 10px;
+  border-radius: 2px;
+  background: rgba(0, 102, 255, 0.35);
+  border: 1px solid rgba(0, 102, 255, 0.8);
+}
+
+.tcl-mom {
+  height: 0;
+  width: 22px;
+  border-top: 2px dashed #8C57C2;
+}
+
+.trend-chart-wrap {
+  position: relative; /* 悬停浮层以此为定位基准 */
+}
+
+.trend-chart-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* 拆分模块 Tab：产品 / 结算单元 / 资源组 变化趋势切换 */
+.trend-module-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 4px;
+  margin-bottom: var(--spacing-lg);
+  background: var(--bg-gray);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius-md);
+}
+
+/* Tab 栏与模块合并进同一卡片后：Tab 栏退化为卡片顶部的切换条，
+   去掉自身的灰底描边，只保留一条与内容区隔开的分隔线 */
+.trend-module-tabbed .trend-module-tabs {
+  padding: 0 0 var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-light);
+  border-radius: 0;
+}
+
+.trend-module-tab {
+  height: 30px;
+  padding: 0 var(--spacing-lg);
+  border: none;
+  background: transparent;
+  border-radius: var(--border-radius-sm);
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.trend-module-tab:hover {
+  color: var(--primary-color);
+}
+
+.trend-module-tab.active {
+  background: var(--card-background);
+  color: var(--primary-color);
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(49, 49, 71, 0.12);
+}
+
+.trend-module-panel {
+  display: block;
+}
+
+/* 模块提示文案：与筛选框同行（工具行左侧），节省纵向空间 */
+.trend-module-tip {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* 拆分模块：产品 / 结算单元 / 资源组 变化趋势，每个模块一张独立折线图 */
+.trend-module {
+  background: var(--bg-gray);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.trend-module:last-child {
+  margin-bottom: 0;
+}
+
+.trend-module-head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  padding-bottom: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--border-light);
+}
+
+/* 模块工具行：左侧提示文案 + 右侧筛选下拉与导出按钮，同行排布；
+   下拉组用 margin-left: auto 推到右侧，避免 space-between 把下拉挤到中间 */
+.trend-module-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  padding-bottom: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.trend-module-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.trend-module-sub {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  min-width: 0;
+}
+
+/* 模块级筛选下拉：置于工具行右侧（提示文案之后） */
+.trend-module-tools .module-ms {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.module-ms .ms-trigger {
+  min-width: 150px;
+  height: 30px;
+}
+
+.module-ms .ms-trigger.has-selection {
+  color: var(--text-primary);
+}
+
+/* 模块级下拉的浮层不限制宽度，避免长名称被截断 */
+.module-ms-dropdown {
+  min-width: 200px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+/* 小尺寸空态：全部曲线被隐藏后的占位提示 */
+.chart-empty-sm {
+  height: 200px;
+}
+
+/* 模块图表与图例的浅色卡片背景：让曲线区在灰底模块内更聚焦 */
+.trend-module .chart-wrap {
+  background: var(--card-background);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius-md);
+}
+
+/* 趋势提示浮层中环比行数值的涨跌色 */
+.chart-tip-row.is-mom .chart-tip-val {
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-tip-row.is-mom.is-up .chart-tip-val { color: var(--error-color); }
+.chart-tip-row.is-mom.is-down .chart-tip-val { color: #4C9E2F; }
+.chart-tip-row.is-mom.is-flat .chart-tip-val { color: var(--text-tertiary); }

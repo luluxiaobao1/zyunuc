@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>账单管理 - 360智汇云</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="shared/base.css?v=20260905c">
+  <link rel="stylesheet" href="账单概览/styles.css?v=20260905c">
+  <link rel="stylesheet" href="shared/header.css?v=20261217a">
+  <link rel="stylesheet" href="shared/shell.css?v=20260905c">
+</head>
+
+<body>
+  <div class="app shell-app">
+    <!-- ============ 顶部导航 ============ -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-mark">360</span>
+          <span>360智汇云</span>
+        </div>
+        <a class="nav-btn" href="../index.html?open=dashboard">
+          <svg class="ico" viewBox="0 0 16 16" fill="none">
+            <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" stroke="currentColor" stroke-width="1.2" />
+            <path d="M4.5 10.5V7M8 10.5V5.5M11.5 10.5V8.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+          </svg>
+          <span>工作台总览</span>
+        </a>
+        <div class="rg-switch-entry">
+          <a class="rg-switch-btn" href="../index.html?open=rg-switch" aria-haspopup="dialog">
+            <span class="rg-entry-badge">组</span>
+            <span class="rg-entry-corp">360集团</span>
+            <svg class="dropdown-arrow" viewBox="0 0 12 12" fill="none">
+              <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+          <div class="rg-hover-tip" role="tooltip">
+            <div class="rg-hover-tip__row rg-hover-tip__row--enterprise">
+              <span class="rg-hover-tip__badge">企</span>
+              <span class="rg-hover-tip__row-name">360集团</span>
+              <span class="rg-hover-tip__sub-label">（企业管理权限）</span>
+            </div>
+            <div class="rg-hover-tip__row">
+              <span class="rg-hover-tip__indent">
+                <svg viewBox="0 0 10 20" fill="none" width="10" height="20"><path d="M5 0v12q0 6 6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none" /></svg>
+              </span>
+              <span class="rg-hover-tip__badge rg-hover-tip__badge--unit">结</span>
+              <span class="rg-hover-tip__row-name">协管平台部–数据平台部</span>
+            </div>
+            <div class="rg-hover-tip__row">
+              <span class="rg-hover-tip__indent rg-hover-tip__indent--group">
+                <svg viewBox="0 0 10 20" fill="none" width="10" height="20"><path d="M5 0v12q0 6 6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none" /></svg>
+              </span>
+              <span class="rg-hover-tip__badge">组</span>
+              <span class="rg-hover-tip__row-name">对外项目应用</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="ai-entry">ai</div>
+        <a class="header-link is-active" id="fee-home" href="#">费用</a>
+        <a class="header-link" href="../index.html?open=ticket">工单</a>
+        <!-- 待办 hover 下拉框 -->
+        <div class="msg-entry todo-entry">
+          <a class="header-link msg-trigger" href="../index.html?open=profile&amp;tab=message&amp;type=todo">待办<span class="badge">2</span></a>
+          <div class="msg-dropdown" role="dialog" aria-label="待办列表">
+            <div class="md-panel">
+              <div class="md-tabs">
+                <span class="md-tab is-active">待办 (2)</span>
+              </div>
+              <ul class="md-list">
+                <li class="md-item md-root-link" data-root-href="../index.html?open=profile&amp;tab=message&amp;type=todo">
+                  <div class="md-title"><i class="md-dot"></i>订单结算审批</div>
+                  <div class="md-meta"><span class="md-tag">未完成</span><span class="md-time">2026-10-28 10:45:38</span></div>
+                </li>
+                <li class="md-item md-root-link" data-root-href="../index.html?open=profile&amp;tab=message&amp;type=todo">
+                  <div class="md-title"><i class="md-dot"></i>订单结算审批</div>
+                  <div class="md-meta"><span class="md-tag">未完成</span><span class="md-time">2026-10-28 10:42:14</span></div>
+                </li>
+              </ul>
+              <a class="md-more" href="../index.html?open=profile&amp;tab=message&amp;type=todo">查看更多
+                <svg viewBox="0 0 12 12" fill="none" width="12" height="12"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+        <!-- 消息 hover 下拉框 -->
+        <div class="msg-entry">
+          <a class="header-link msg-trigger" href="../index.html?open=profile&amp;tab=message&amp;type=notice">消息<span class="badge">65</span></a>
+          <div class="msg-dropdown" role="dialog" aria-label="消息列表">
+            <div class="md-panel">
+              <div class="md-tabs">
+                <span class="md-tab is-active">通知 (65)</span>
+              </div>
+              <ul class="md-list">
+                <li class="md-item md-root-link" data-root-href="../index.html?open=profile&amp;tab=message&amp;type=notice">
+                  <div class="md-title"><i class="md-dot"></i>【产品动态】数据库告警优化及mongo预下线等相关优化上线</div>
+                  <div class="md-meta"><span class="md-tag">通知</span><span class="md-time">2026.10.26 14:23:27</span></div>
+                </li>
+                <li class="md-item md-root-link" data-root-href="../index.html?open=profile&amp;tab=message&amp;type=notice">
+                  <div class="md-title"><i class="md-dot"></i>【产品动态】mongodb索引增强</div>
+                  <div class="md-meta"><span class="md-tag">通知</span><span class="md-time">2026.10.20 14:10:54</span></div>
+                </li>
+                <li class="md-item md-root-link" data-root-href="../index.html?open=profile&amp;tab=message&amp;type=notice">
+                  <div class="md-title"><i class="md-dot"></i>【产品动态】智能体对话AIMI全新视觉交互升级</div>
+                  <div class="md-meta"><span class="md-tag">通知</span><span class="md-time">2026.10.14 21:54:13</span></div>
+                </li>
+                <li class="md-item md-root-link" data-root-href="../index.html?open=profile&amp;tab=message&amp;type=notice">
+                  <div class="md-title"><i class="md-dot"></i>【产品动态】数据库删除实例等优化上线</div>
+                  <div class="md-meta"><span class="md-tag">通知</span><span class="md-time">2026.10.14 11:39:01</span></div>
+                </li>
+                <li class="md-item md-root-link" data-root-href="../index.html?open=profile&amp;tab=message&amp;type=notice">
+                  <div class="md-title"><i class="md-dot"></i>【产品动态】API协作云新增子项目跨主项目移动功能</div>
+                  <div class="md-meta"><span class="md-tag">通知</span><span class="md-time">2026.10.12 16:32:56</span></div>
+                </li>
+                <li class="md-item md-root-link" data-root-href="../index.html?open=profile&amp;tab=message&amp;type=notice">
+                  <div class="md-title"><i class="md-dot"></i>【产品动态】对象存储生命周期规则支持按标签过滤</div>
+                  <div class="md-meta"><span class="md-tag">通知</span><span class="md-time">2026.10.10 10:05:42</span></div>
+                </li>
+              </ul>
+              <a class="md-more" href="../index.html?open=profile&amp;tab=message&amp;type=notice">查看更多
+                <svg viewBox="0 0 12 12" fill="none" width="12" height="12"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+        <a class="header-link" href="#">帮助</a>
+        <a class="phone-remind" href="../index.html?open=profile&amp;tab=account">
+          <svg viewBox="0 0 14 14" fill="none" width="12" height="12"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2" /><path d="M7 3.8v3.8M7 9.6v.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+          <span>请完善手机号信息</span>
+        </a>
+        <div class="user-info">
+          <div class="avatar">
+            <svg viewBox="0 0 16 16" fill="none" width="16" height="16">
+              <circle cx="8" cy="5.5" r="2.75" stroke="currentColor" stroke-width="1.2" />
+              <path d="M2.75 13.5c0-2.4 2.35-3.75 5.25-3.75s5.25 1.35 5.25 3.75" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="user-meta">
+            <div class="user-name">lujingbao</div>
+            <div class="user-role" id="role-display">主账号</div>
+          </div>
+          <svg class="user-arrow" viewBox="0 0 12 12" fill="none">
+            <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <!-- 头像 hover 下拉框 -->
+          <div class="user-dropdown" role="menu" aria-label="账号菜单">
+            <div class="ud-panel">
+              <div class="ud-head">
+                <div class="ud-avatar">
+                  <svg viewBox="0 0 16 16" fill="none" width="18" height="18">
+                    <circle cx="8" cy="5.5" r="2.75" fill="currentColor" />
+                    <path d="M2.75 13.5c0-2.4 2.35-3.75 5.25-3.75s5.25 1.35 5.25 3.75z" fill="currentColor" />
+                  </svg>
+                </div>
+                <span class="ud-name">lujingbao</span>
+              </div>
+              <div class="ud-info">
+                <div class="ud-info-row"><span class="ud-label">当前身份：</span><span>lujingbao</span><span class="ud-tag" id="role-display-menu">主账号</span></div>
+                <div class="ud-info-row"><span class="ud-label">当前企业：</span><span>360集团</span></div>
+                <div class="ud-info-row"><span class="ud-label">主账号ID：</span><span>3375852737</span></div>
+              </div>
+              <div class="ud-menu">
+                <a class="ud-item" href="../index.html?open=profile&amp;tab=account" role="menuitem">
+                  <svg class="ud-ico" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5.2" r="2.4" stroke="currentColor" stroke-width="1.2" /><path d="M1.8 13.5c0-2.3 1.9-3.9 4.2-3.9s4.2 1.6 4.2 3.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" /><path d="M10.5 4h4M10.5 6.8h4M12 9.6h2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" /></svg>
+                  <span>个人信息</span>
+                  <svg class="ud-arrow" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </a>
+                <a class="ud-item" href="../index.html?open=org" role="menuitem">
+                  <svg class="ud-ico" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5.2" r="2.4" stroke="currentColor" stroke-width="1.2" /><path d="M1.8 13.5c0-2.3 1.9-3.9 4.2-3.9s4.2 1.6 4.2 3.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" /><path d="M10.4 3.2a2.4 2.4 0 010 4.4M12 9.9c1.3.5 2.2 1.8 2.2 3.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" /></svg>
+                  <span>组织管理</span>
+                  <svg class="ud-arrow" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </a>
+                <a class="ud-item" href="../index.html" role="menuitem">
+                  <svg class="ud-ico" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="1.8" width="11" height="12.4" rx="1.2" stroke="currentColor" stroke-width="1.2" /><path d="M5.2 5h5.6M5.2 7.6h3.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" /><circle cx="10.6" cy="10.6" r="2.6" fill="#fff" stroke="currentColor" stroke-width="1.2" /><path d="M9.4 10.6l1 1 1.4-1.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  <span>结算单元</span>
+                  <svg class="ud-arrow" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </a>
+                <a class="ud-item" href="../index.html?open=rg-switch" role="menuitem">
+                  <svg class="ud-ico" viewBox="0 0 16 16" fill="none"><rect x="2.2" y="2.5" width="2.6" height="11" stroke="currentColor" stroke-width="1.2" /><rect x="6.7" y="2.5" width="2.6" height="11" stroke="currentColor" stroke-width="1.2" /><rect x="11.2" y="2.5" width="2.6" height="11" stroke="currentColor" stroke-width="1.2" /></svg>
+                  <span>资源组管理</span>
+                  <svg class="ud-arrow" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </a>
+                <a class="ud-item" href="../index.html?open=dashboard" role="menuitem">
+                  <svg class="ud-ico" viewBox="0 0 16 16" fill="none"><ellipse cx="8" cy="4" rx="5.2" ry="2" stroke="currentColor" stroke-width="1.2" /><path d="M2.8 4v8c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2V4" stroke="currentColor" stroke-width="1.2" /><path d="M2.8 8c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2" stroke="currentColor" stroke-width="1.2" /></svg>
+                  <span>资源管理</span>
+                  <svg class="ud-arrow" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </a>
+                <a class="ud-item" href="../index.html?open=org&amp;tab=role" role="menuitem">
+                  <svg class="ud-ico" viewBox="0 0 16 16" fill="none"><rect x="2.2" y="2.5" width="11.6" height="3.4" rx="0.8" stroke="currentColor" stroke-width="1.2" /><rect x="2.2" y="7.2" width="11.6" height="3.4" rx="0.8" stroke="currentColor" stroke-width="1.2" /><path d="M2.2 13h11.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" /></svg>
+                  <span>权限管理</span>
+                  <svg class="ud-arrow" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </a>
+                <a class="ud-item" href="#" role="menuitem">
+                  <svg class="ud-ico" viewBox="0 0 16 16" fill="none"><circle cx="5.4" cy="10.6" r="2.9" stroke="currentColor" stroke-width="1.2" /><path d="M7.5 8.5l5.6-5.6M10.4 5.6l1.5 1.5M12 4l1.5 1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" /></svg>
+                  <span>密钥管理</span>
+                  <svg class="ud-arrow" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </a>
+                <a class="ud-item" href="#" role="menuitem">
+                  <svg class="ud-ico" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="2.6" stroke="currentColor" stroke-width="1.2" /><path d="M6.6 7.4L6 10H3.2a1 1 0 00-1 1v1.2h11.6V11a1 1 0 00-1-1H10l-.6-2.6M2.2 14h11.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  <span>操作审计</span>
+                  <svg class="ud-arrow" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </a>
+              </div>
+              <a class="ud-logout" href="../index.html?open=logout" role="menuitem">退出登录</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ 主体 ============ -->
+    <div class="container">
+      <!-- 左侧图标栏 -->
+      <nav class="icon-bar">
+        <div class="icon-item top active">
+          <svg viewBox="0 0 20 20" fill="none">
+            <rect x="2.5" y="2.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3" />
+            <rect x="11.5" y="2.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3" />
+            <rect x="2.5" y="11.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3" />
+            <rect x="11.5" y="11.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3" />
+          </svg>
+          <span>全部</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <rect x="2" y="3" width="14" height="10" rx="1.2" stroke="currentColor" stroke-width="1.2" />
+            <path d="M6 15.5h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+          </svg>
+          <span>工作台</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.2" />
+            <path d="M9 5.5V9l2.5 1.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+          </svg>
+          <span>最近</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <path d="M9 2.5l1.9 4 4.4.6-3.2 3.1.8 4.3L9 12.5l-3.9 2 .8-4.3-3.2-3.1 4.4-.6L9 2.5z" fill="currentColor" />
+          </svg>
+          <span>收藏</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.2" />
+            <path d="M3 9h12M9 2.6c1.8 2 1.8 10.8 0 12.8M9 2.6C7.2 4.6 7.2 13.4 9 15.4" stroke="currentColor" stroke-width="1.1" />
+          </svg>
+          <span>APIMKT</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <path d="M2.5 4.5A1.5 1.5 0 014 3h10a1.5 1.5 0 011.5 1.5v6A1.5 1.5 0 0114 12H7l-4.5 3V4.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+          </svg>
+          <span>对话AIM</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <path d="M9 2.5l6 3v7l-6 3-6-3v-7l6-3z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+            <path d="M3 5.5l6 3 6-3M9 8.5v7" stroke="currentColor" stroke-width="1.1" />
+          </svg>
+          <span>对象OBS</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <rect x="2" y="4" width="14" height="10" rx="1.5" stroke="currentColor" stroke-width="1.2" />
+            <path d="M7.5 7l4 2-4 2V7z" fill="currentColor" />
+          </svg>
+          <span>视频VS</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <ellipse cx="9" cy="4.5" rx="5.5" ry="2" stroke="currentColor" stroke-width="1.2" />
+            <path d="M3.5 4.5v9c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2v-9" stroke="currentColor" stroke-width="1.2" />
+            <path d="M3.5 9c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2" stroke="currentColor" stroke-width="1.2" />
+          </svg>
+          <span>大数据DI</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <rect x="2" y="3.5" width="14" height="11" rx="1.5" stroke="currentColor" stroke-width="1.2" />
+            <path d="M7.5 7l4 2-4 2V7z" fill="currentColor" />
+          </svg>
+          <span>直播LIVE</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <rect x="2.5" y="6" width="4" height="7" stroke="currentColor" stroke-width="1.2" />
+            <rect x="7" y="6" width="4" height="7" stroke="currentColor" stroke-width="1.2" />
+            <rect x="4.7" y="3" width="4" height="2.4" stroke="currentColor" stroke-width="1.2" />
+          </svg>
+          <span>容器CRS</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.2" />
+            <path d="M9 2v2.5M9 13.5V16M2 9h2.5M13.5 9H16M4.2 4.2l1.8 1.8M12 12l1.8 1.8M13.8 4.2L12 6M6 12l-1.8 1.8" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" />
+          </svg>
+          <span>记忆AMS</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <rect x="2.5" y="3" width="13" height="5" rx="1" stroke="currentColor" stroke-width="1.2" />
+            <rect x="2.5" y="10" width="13" height="5" rx="1" stroke="currentColor" stroke-width="1.2" />
+            <path d="M5 5.5h.01M5 12.5h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <span>ECS</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <path d="M9 2.5l5.5 3.2v6.6L9 15.5l-5.5-3.2V5.7L9 2.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+          </svg>
+          <span>容器CIS</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.2" />
+            <path d="M6.5 11l2.5-5 2.5 5M7.6 9.6h2.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+          </svg>
+          <span>AI开发TAI</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <path d="M2.5 6.5A1.5 1.5 0 014 5h6a1.5 1.5 0 011.5 1.5v5A1.5 1.5 0 0110 13H4a1.5 1.5 0 01-1.5-1.5v-5z" stroke="currentColor" stroke-width="1.2" />
+            <path d="M11.5 8.5l4-2v5l-4-2v-1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+          </svg>
+          <span>互动RTC</span>
+        </div>
+        <div class="icon-item">
+          <svg viewBox="0 0 18 18" fill="none">
+            <rect x="2.5" y="2.5" width="13" height="13" rx="1.5" stroke="currentColor" stroke-width="1.2" />
+            <path d="M5.5 10.5l2.5-3 2 2.4 1.5-1.7 1.5 2.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>标注TLP</span>
+        </div>
+      </nav>
+
+      <!-- 中间菜单栏 -->
+      <aside class="sidebar">
+        <div class="sidebar-title">费用</div>
+        <div class="menu">
+          <div class="menu-group">
+            <div class="menu-item">
+              <svg class="menu-ico" viewBox="0 0 16 16" fill="none">
+                <path d="M4 3l4 4 4-4M8 7v6M5 9.5h6M5 12h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+              </svg>
+              <span>资金管理</span>
+              <svg class="arrow" viewBox="0 0 12 12" fill="none">
+                <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="submenu">
+              <div class="submenu-item">资金概览</div>
+              <div class="submenu-item">收支明细</div>
+            </div>
+          </div>
+          <div class="menu-group">
+            <div class="menu-item">
+              <svg class="menu-ico" viewBox="0 0 16 16" fill="none">
+                <rect x="2.5" y="2" width="11" height="12" rx="1.2" stroke="currentColor" stroke-width="1.2" />
+                <path d="M5 5.5h6M5 8h6M5 10.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+              </svg>
+              <span>关联三方结算</span>
+              <svg class="arrow" viewBox="0 0 12 12" fill="none">
+                <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="submenu">
+              <div class="submenu-item">关联三方结算管理</div>
+              <div class="submenu-item">已关联三方订单管理</div>
+            </div>
+          </div>
+          <div class="menu-group expanded">
+            <div class="menu-item">
+              <svg class="menu-ico" viewBox="0 0 16 16" fill="none">
+                <rect x="2.5" y="2" width="11" height="12" rx="1.2" stroke="currentColor" stroke-width="1.2" />
+                <path d="M5 5.5h6M5 8h6M5 10.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+              </svg>
+              <span>账单管理</span>
+              <svg class="arrow" viewBox="0 0 12 12" fill="none">
+                <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="submenu">
+              <div class="submenu-item active" data-view="overview">
+                <span>账单概览</span><span class="change-badge">本期改动</span>
+              </div>
+              <div class="submenu-item" data-view="detail">
+                <span>账单详情</span><span class="change-badge">本期改动</span>
+              </div>
+              <!-- 计费明细不进 iframe：无筛选条件时也可直接进入（空态自带来源提示），走新开页 -->
+              <div class="submenu-item" data-open="计费明细/index.html?v=20260905a">计费明细</div>
+            </div>
+          </div>
+          <div class="menu-group">
+            <div class="menu-item">
+              <svg class="menu-ico" viewBox="0 0 16 16" fill="none">
+                <rect x="2.5" y="2" width="11" height="12" rx="1.2" stroke="currentColor" stroke-width="1.2" />
+                <path d="M5 5.5h6M5 8h6M5 10.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+              </svg>
+              <span>商品订单</span>
+              <svg class="arrow" viewBox="0 0 12 12" fill="none">
+                <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="submenu">
+              <div class="submenu-item">商品订单</div>
+            </div>
+          </div>
+          <div class="menu-group">
+            <div class="menu-item">
+              <svg class="menu-ico" viewBox="0 0 16 16" fill="none">
+                <rect x="2.5" y="2" width="11" height="12" rx="1.2" stroke="currentColor" stroke-width="1.2" />
+                <path d="M5 5.5h6M5 8h6M5 10.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+              </svg>
+              <span>定价和资源包</span>
+              <svg class="arrow" viewBox="0 0 12 12" fill="none">
+                <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="submenu">
+              <div class="submenu-item">已购资源包</div>
+              <div class="submenu-item">抵扣明细</div>
+            </div>
+          </div>
+        </div>
+        <div class="sidebar-collapse">
+          <svg viewBox="0 0 16 16" fill="none" width="16" height="16">
+            <path d="M2.5 4h11M2.5 12h11M9 8h4.5M6.5 6L4 8l2.5 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </aside>
+
+      <!-- ============ 内容区 ============ -->
+      <main class="main-content">
+        <div class="breadcrumb-bar">
+          <div class="breadcrumb">
+            <span>账单管理</span>
+            <span class="sep">&gt;</span>
+            <span class="current" id="crumb-current">账单概览</span>
+          </div>
+          <a class="doc-link" href="#">帮助文档</a>
+        </div>
+
+        <!-- 视图切换仅由左侧菜单「账单概览 / 账单详情 / 账单分析」驱动，页面内不再提供切换入口 -->
+
+        <!-- 各视图分别以 iframe 承载，样式与脚本互相隔离 -->
+        <div class="view-host">
+          <iframe class="view-frame active" id="frame-overview" data-view="overview"
+                  src="账单概览/index.html?v=20260905c" title="账单概览"></iframe>
+          <iframe class="view-frame" id="frame-detail" data-view="detail"
+                  data-src="账单详情/index.html?v=20260904a" title="账单详情"></iframe>
+          <!-- 账单分析不占整页视图，只以右侧抽屉形式打开，见页尾 #frame-drawer-analysis -->
+
+        </div>
+      </main>
+    </div>
+
+    <div class="float-bar">
+      <div class="float-btn ai" title="AI 助手">AI</div>
+      <div class="float-btn" title="客服">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none">
+          <path d="M4 11a6 6 0 1112 0v3a2 2 0 01-2 2h-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <rect x="2.5" y="10" width="3" height="5" rx="1.2" stroke="currentColor" stroke-width="1.5" />
+          <rect x="14.5" y="10" width="3" height="5" rx="1.2" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </div>
+      <div class="float-btn" title="反馈">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none">
+          <path d="M3 4h14v10H8l-5 4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <div class="float-btn primary" title="回到顶部">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none">
+          <path d="M6 12l4-4 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 账单分析 右侧抽屉（由账单概览页悬浮按钮触发） ============ -->
+  <div class="drawer-mask" id="drawer-mask"></div>
+  <aside class="drawer" id="analysis-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-title">账单分析</div>
+      <button class="drawer-close" id="drawer-close" title="关闭">
+        <svg viewBox="0 0 16 16" width="18" height="18" fill="none">
+          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <iframe class="drawer-frame" id="frame-drawer-analysis" data-view="drawer-analysis"
+              data-src="账单分析/index.html?v=20260905a&embed=1" title="账单分析"></iframe>
+    </div>
+  </aside>
+
+  <script src="shared/shell.js?v=20261217a"></script>
+</body>
+
+</html>

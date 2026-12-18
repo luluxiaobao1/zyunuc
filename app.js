@@ -1150,12 +1150,15 @@
   // 角色数据（原型假数据）：均为系统角色，不支持新建
   var ORG_ROLES = [
     { name: '拥有者', key: 'owner', type: '系统角色', desc: '租户的拥有者，用户创建租户时自动成为拥有者。' },
+    { name: '企业管理员', key: 'tenant_admin', type: '系统角色', desc: '由租户拥有者指定的企业管理员。' },
+    { name: '系统管理员', key: 'sys_admin', type: '系统角色', desc: '系统管理员，有全部部门管理权限。' },
+    { name: '网络管理员', key: 'network_admin', type: '系统角色', desc: '负责网络权限管理。' },
+    { name: '人事负责人', key: 'hr_leader', type: '系统角色', desc: '企业人事负责人。' },
+    { name: '企业财务负责人', key: 'finance_leader', type: '系统角色', desc: '企业财务负责人。' },
+    { name: '组织机构负责人', key: 'dept_leader', type: '系统角色', desc: '组织机构的负责人。' },
     { name: '结算单元管理员', key: 'unit_admin', type: '系统角色', desc: '结算单元管理员。' },
-    { name: '管理员', key: 'tenant_admin', type: '系统角色', desc: '由租户拥有者指定的租户管理员。' },
-    { name: '部门负责人', key: 'dept_leader', type: '系统角色', desc: '部门的负责人。' },
-    { name: '系统管理员', key: 'sys_admin', type: '系统角色', desc: '系统管理员，有全部部门管理权限' },
-    { name: '人事负责人', key: 'hr_leader', type: '系统角色', desc: '人事负责人' },
-    { name: '财务负责人', key: 'finance_leader', type: '系统角色', desc: '财务负责人' }
+    { name: '结算单元财务负责人', key: 'unit_finance_leader', type: '系统角色', desc: '结算单元的财务负责人。' },
+    { name: '资源组财务负责人', key: 'rg_finance_leader', type: '系统角色', desc: '资源组的财务负责人。' }
   ];
 
   // 组织架构树（原型假数据）；members 为该组织的直属成员 uid（根节点同样可直接添加成员）
@@ -5150,5 +5153,71 @@
     });
   }
   initTickets();
+
+  /* ==========================================================
+     从费用页等外部入口打开控制台内已有页面：
+     ?open=dashboard | profile | org | ticket | rg-switch | logout
+     ========================================================== */
+  function initOpenRoute() {
+    var params = new URLSearchParams(window.location.search || '');
+    var target = params.get('open');
+    if (!target) return;
+
+    if (target === 'dashboard') {
+      var dashPage = $('dashboard-page');
+      if (dashPage && dashPage.hidden) {
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var i = 0; i < navBtns.length; i++) {
+          if (navBtns[i].textContent.indexOf('工作台总览') > -1) {
+            navBtns[i].click();
+            break;
+          }
+        }
+      }
+      return;
+    }
+
+    if (target === 'profile') {
+      var profileTab = params.get('tab') || 'account';
+      if (profileApi.open) profileApi.open(profileTab);
+      var msgType = params.get('type');
+      if (profileTab === 'message' && (msgType === 'todo' || msgType === 'notice')) {
+        msgPage.setType(msgType);
+      }
+      return;
+    }
+
+    if (target === 'org') {
+      var orgEntry = $('ud-org');
+      if (orgEntry) orgEntry.click();
+      var orgTab = params.get('tab');
+      if (orgTab) {
+        var tabEntry = null;
+        document.querySelectorAll('#org-page [data-org-tab]').forEach(function (el) {
+          if (el.getAttribute('data-org-tab') === orgTab) tabEntry = el;
+        });
+        if (tabEntry) tabEntry.click();
+      }
+      return;
+    }
+
+    if (target === 'ticket') {
+      var ticketEntry = $('ticket-entry');
+      if (ticketEntry) ticketEntry.click();
+      return;
+    }
+
+    if (target === 'rg-switch') {
+      var rgEntry = $('rg-switch-btn');
+      if (rgEntry) rgEntry.click();
+      return;
+    }
+
+    if (target === 'logout') {
+      var logoutEntry = $('ud-logout');
+      if (logoutEntry) logoutEntry.click();
+    }
+  }
+  initOpenRoute();
 
 })();

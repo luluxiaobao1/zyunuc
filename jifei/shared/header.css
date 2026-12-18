@@ -1,0 +1,558 @@
+/* ==========================================================
+   header.css — 与 zyunuc 控制台一致的顶栏交互
+   依赖 base.css 的设计变量，需在 shell.css 之前加载。
+   ========================================================== */
+
+.header {
+  z-index: 150;
+}
+
+.header-link {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.nav-btn,
+.rg-switch-btn,
+.phone-remind {
+  text-decoration: none;
+}
+
+.header-link.is-active {
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+/* ============ 资源组切换入口 ============ */
+.rg-switch-entry {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rg-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-md);
+  color: var(--text-primary);
+  font-size: 14px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.rg-switch-btn:hover {
+  background: #EEF6FF;
+  border-color: #C5DCFF;
+  color: var(--primary-color);
+}
+
+.rg-entry-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 4px;
+  background: #E8F1FF;
+  color: var(--primary-color);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.rg-entry-corp {
+  max-width: 120px;
+  overflow: hidden;
+  color: inherit;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.rg-switch-btn .dropdown-arrow {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--text-tertiary);
+}
+
+.rg-hover-tip {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 600;
+  min-width: 260px;
+  max-width: 360px;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid #DDE3EF;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.rg-hover-tip::before,
+.rg-hover-tip::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  border-right: 5px solid transparent;
+  border-left: 5px solid transparent;
+}
+
+.rg-hover-tip::before {
+  top: -5px;
+  border-bottom: 5px solid #DDE3EF;
+}
+
+.rg-hover-tip::after {
+  top: -4px;
+  border-bottom: 5px solid #fff;
+}
+
+.rg-switch-entry:hover .rg-hover-tip {
+  display: block;
+}
+
+.rg-hover-tip__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+}
+
+.rg-hover-tip__row + .rg-hover-tip__row {
+  margin-top: 2px;
+}
+
+.rg-hover-tip__row-name {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+
+.rg-hover-tip__row--enterprise .rg-hover-tip__row-name {
+  font-weight: 500;
+}
+
+.rg-hover-tip__sub-label {
+  flex: none;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.rg-hover-tip__indent {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  width: 16px;
+  color: #C5CFDF;
+}
+
+.rg-hover-tip__indent--group {
+  margin-left: 16px;
+}
+
+.rg-hover-tip__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: #E8F1FF;
+  color: var(--primary-color);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ============ 头像 hover 下拉框 ============ */
+.user-arrow {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--text-tertiary);
+}
+
+.user-info {
+  position: relative;
+  align-self: stretch;
+}
+
+.user-info .user-arrow {
+  transition: transform 0.2s ease;
+}
+
+.user-info:hover .user-arrow {
+  transform: rotate(180deg);
+}
+
+.user-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1000;
+  padding-top: 4px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  cursor: default;
+}
+
+.user-info:hover .user-dropdown,
+.user-info:focus-within .user-dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.ud-panel {
+  width: 264px;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+}
+
+.ud-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.ud-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #E5E8EC;
+  color: #A4ABB5;
+}
+
+.ud-name {
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.ud-info {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.ud-info-row {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.ud-label {
+  color: var(--text-tertiary);
+}
+
+.ud-tag {
+  height: 20px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 2px;
+  background: var(--tag-bg);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.ud-menu {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.ud-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 43px;
+  padding: 0 16px;
+  color: var(--text-primary);
+  font-size: 14px;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ud-item:hover {
+  background: #F5F7FA;
+  color: var(--primary-color);
+}
+
+.ud-ico {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.ud-arrow {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: auto;
+  color: var(--text-tertiary);
+}
+
+.ud-logout {
+  display: block;
+  height: 46px;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 46px;
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ud-logout:hover {
+  background: #F5F7FA;
+  color: var(--primary-color);
+}
+
+/* ============ 待办 / 消息 hover 下拉框 ============ */
+.msg-entry {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+}
+
+.msg-trigger {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin: 0 -10px 0 -12px;
+  padding: 0 26px 0 12px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.msg-trigger .badge {
+  top: 4px;
+  right: 2px;
+}
+
+.msg-entry:hover .msg-trigger {
+  background: #F2F4F7;
+  color: var(--primary-color);
+}
+
+.msg-dropdown {
+  position: absolute;
+  top: 100%;
+  right: -140px;
+  z-index: 1000;
+  padding-top: 4px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  cursor: default;
+}
+
+.todo-entry .msg-dropdown {
+  right: -200px;
+}
+
+.msg-entry:hover .msg-dropdown,
+.msg-entry:focus-within .msg-dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.md-panel {
+  display: flex;
+  flex-direction: column;
+  width: 470px;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+}
+
+.md-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px;
+  background: #F7F8FA;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.md-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 12px;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.md-tab.is-active {
+  color: var(--primary-color);
+}
+
+.md-tab.is-active::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--primary-color);
+}
+
+.md-list {
+  list-style: none;
+  max-height: min(560px, calc(100vh - 160px));
+  margin: 0;
+  padding: 8px 16px;
+  overflow-y: auto;
+}
+
+.md-item {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-light);
+  cursor: pointer;
+}
+
+.md-item:last-of-type {
+  border-bottom: none;
+}
+
+.md-item:hover .md-title {
+  color: var(--primary-color);
+}
+
+.md-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.md-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--primary-color);
+}
+
+.md-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-left: 14px;
+}
+
+.md-tag {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: #EEF1F5;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 22px;
+}
+
+.md-time {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.md-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 40px;
+  border-top: 1px solid var(--border-light);
+  color: var(--text-primary);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.md-more:hover {
+  color: var(--primary-color);
+}
+
+.md-root-link[aria-current] {
+  background: #F5F7FA;
+}
+
+/* ============ 未绑定手机号提示 ============ */
+.header-right {
+  position: relative;
+}
+
+.phone-remind {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 140;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid #FFD591;
+  border-radius: 4px;
+  background: #FFF7E6;
+  color: #D46B08;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.phone-remind::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: 40px;
+  width: 8px;
+  height: 8px;
+  background: #FFF7E6;
+  border-top: 1px solid #FFD591;
+  border-left: 1px solid #FFD591;
+  transform: rotate(45deg);
+}
+
+.phone-remind:hover {
+  border-color: #FFC069;
+  color: #AD4E00;
+}
+
+.header-right:has(.msg-entry:hover) .phone-remind,
+.header-right:has(.msg-entry:focus-within) .phone-remind,
+.header-right:has(.user-info:hover) .phone-remind,
+.header-right:has(.user-info:focus-within) .phone-remind {
+  visibility: hidden;
+}

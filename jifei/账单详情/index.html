@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>账单详情 - 360智汇云</title>
+<link rel="stylesheet" href="../shared/base.css?v=20260904a">
+<link rel="stylesheet" href="styles.css?v=20260904a">
+</head>
+<body class="subview">
+<!-- 内容片段：顶栏 / 图标栏 / 侧边栏 / 面包屑 / 浮动条均由外壳页 ../index.html 提供。
+     本页仅经 iframe 由外壳加载，不作为独立入口访问。
+
+     本页固定为「资源组」维度：展示当前登录账号在所选企业下，
+     所有有权限的资源组账单。不再提供企业 / 结算单元 / 资源组的 Tab 切换；
+     角色亦不在本页切换——数据范围静默跟随外壳页当前角色（postMessage: set-role）。 -->
+<main class="main-content">
+
+  <!-- 出账时间提示：粉色背景，放在内容区上面 -->
+  <div class="notice">1、月账单：次月第3个工作日8点后为准确数据；2、天账单：次日14点后为准确数据；3、小时账单：今天12点后，昨天的小时账为准确数据。</div>
+
+  <div class="panel">
+    <div id="panel"></div>
+  </div>
+
+</main>
+
+<script src="app.js?v=20260904a"></script>
+</body>
+</html>
