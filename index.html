@@ -1971,6 +1971,17 @@
           </div>
           <div class="form-error" id="phone-input-error" hidden></div>
           <div class="form-row">
+            <label class="form-label required" for="phone-pwd">密码</label>
+            <div class="form-control">
+              <input type="password" id="phone-pwd" class="form-input" placeholder="请设置第二登录密码" autocomplete="new-password">
+            </div>
+          </div>
+          <div class="form-error" id="phone-pwd-error" hidden></div>
+          <div class="form-row form-row-sub">
+            <span class="form-label"></span>
+            <p class="form-hint form-control">密码不少于 8 位，须同时包含大写字母、小写字母和数字。</p>
+          </div>
+          <div class="form-row">
             <label class="form-label required" for="phone-code">验证码</label>
             <div class="form-control phone-code-ctrl">
               <input type="text" id="phone-code" class="form-input" maxlength="6" placeholder="请输入6位短信验证码" autocomplete="off">
@@ -2129,7 +2140,7 @@
     </section>
   </div>
 
-  <script src="app.js?v=20261217"></script>
+  <script src="app.js?v=20261219"></script>
 </body>
 
 </html>

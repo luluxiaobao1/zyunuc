@@ -774,8 +774,8 @@
     if (!pane.getAttribute('data-layout')) pane.setAttribute('data-layout', 'h');
   })();
 
-  // 账号绑定的手机号：账户信息页写入，官网第二登录读取
-  var phoneBinding = { phone: '' };
+  // 账号绑定的手机号及密码：账户信息页写入，官网第二登录读取手机号
+  var phoneBinding = { phone: '', pwd: '' };
 
   /* ==========================================================
      退出登录：展示官网首页；点「控制台」/「登录」返回控制台
@@ -996,12 +996,19 @@
     var phoneEdit = $('pf-phone-edit');
     var mask = $('phone-mask');
     var inPhone = $('phone-input');
+    var inPwd = $('phone-pwd');
     var inCode = $('phone-code');
     var codeBtn = $('phone-code-btn');
     var errPhone = $('phone-input-error');
+    var errPwd = $('phone-pwd-error');
     var errCode = $('phone-code-error');
+    var PWD_RULE_TIP = '密码不少于8位，须同时包含大写字母、小写字母和数字';
 
     function maskPhone(p) { return p.slice(0, 3) + '****' + p.slice(7); }
+
+    function checkPwdRule(v) {
+      return v.length >= 8 && /[a-z]/.test(v) && /[A-Z]/.test(v) && /\d/.test(v);
+    }
 
     function syncPhoneState() {
       var bound = !!boundPhone;
@@ -1046,11 +1053,21 @@
       return true;
     }
 
+    function validatePwd() {
+      var v = inPwd.value;
+      if (!v) { setErr(inPwd, errPwd, '请设置密码'); return false; }
+      if (!checkPwdRule(v)) { setErr(inPwd, errPwd, PWD_RULE_TIP); return false; }
+      setErr(inPwd, errPwd, '');
+      return true;
+    }
+
     function openPhoneModal() {
       $('phone-modal-title').textContent = boundPhone ? '修改手机号' : '绑定手机号';
       inPhone.value = '';
+      inPwd.value = '';
       inCode.value = '';
       setErr(inPhone, errPhone, '');
+      setErr(inPwd, errPwd, '');
       setErr(inCode, errCode, '');
       renderCodeBtn(); // 倒计时跨弹框保留，防止关闭重开绕过 60s 限制
       mask.hidden = false;
@@ -1067,6 +1084,8 @@
     });
     inPhone.addEventListener('blur', function () { if (inPhone.value) validatePhone(); });
     inPhone.addEventListener('input', function () { if (!errPhone.hidden) validatePhone(); });
+    inPwd.addEventListener('blur', function () { if (inPwd.value) validatePwd(); });
+    inPwd.addEventListener('input', function () { if (!errPwd.hidden) validatePwd(); });
     inCode.addEventListener('input', function () { if (!errCode.hidden) setErr(inCode, errCode, ''); });
 
     codeBtn.addEventListener('click', function () {
@@ -1081,7 +1100,8 @@
 
     $('phone-confirm').addEventListener('click', function () {
       var okPhone = validatePhone();
-      if (!okPhone) return;
+      var okPwd = validatePwd();
+      if (!okPhone || !okPwd) return;
       var phone = inPhone.value.trim();
       var code = inCode.value.trim();
       if (!code) { setErr(inCode, errCode, '请输入短信验证码'); return; }
@@ -1090,6 +1110,7 @@
       if (code !== sentCode) { setErr(inCode, errCode, '验证码错误，请重新输入'); return; }
       boundPhone = phone;
       phoneBinding.phone = phone; // 同步给官网第二登录
+      phoneBinding.pwd = inPwd.value;
       sentCode = sentPhone = null; // 验证码一次性使用
       syncPhoneState();
       closePhoneModal();
