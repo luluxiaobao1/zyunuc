@@ -7,6 +7,7 @@
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
+  var ecsOpenOverview = null;
 
   /* ==========================================================
      工作台总览页切换
@@ -66,7 +67,11 @@
       $('ecs-menu').querySelectorAll('details[open]').forEach(function (group) { group.open = false; });
       $('ecs-menu').scrollTop = 0;
       $('ecs-scroll').scrollTop = 0;
-      $('ecs-tabs').firstElementChild.click();
+      if (ecsOpenOverview) {
+        ecsOpenOverview();
+      } else {
+        $('ecs-tabs').firstElementChild.click();
+      }
     });
 
     dashBtn.addEventListener('click', function () {
@@ -994,14 +999,20 @@
     var remind = $('phone-remind');
     var phoneVal = $('pf-phone-val');
     var phoneEdit = $('pf-phone-edit');
+    var secondVal = $('pf-second-val');
+    var secondEdit = $('pf-second-edit');
     var mask = $('phone-mask');
     var inPhone = $('phone-input');
     var inPwd = $('phone-pwd');
     var inCode = $('phone-code');
     var codeBtn = $('phone-code-btn');
+    var pwdRow = $('phone-pwd-row');
+    var pwdHintRow = $('phone-pwd-hint-row');
+    var phoneConfirm = $('phone-confirm');
     var errPhone = $('phone-input-error');
     var errPwd = $('phone-pwd-error');
     var errCode = $('phone-code-error');
+    var modalMode = 'bind';        // bind：手机绑定；second：第二登录设置
     var PWD_RULE_TIP = '密码不少于8位，须同时包含大写字母、小写字母和数字';
 
     function maskPhone(p) { return p.slice(0, 3) + '****' + p.slice(7); }
@@ -1015,6 +1026,12 @@
       if (remind) remind.hidden = bound;
       phoneVal.textContent = bound ? maskPhone(boundPhone) : '暂无绑定';
       phoneVal.classList.toggle('is-empty', !bound);
+    }
+
+    function syncSecondState() {
+      var on = !!phoneBinding.pwd;
+      secondVal.textContent = on ? '已设置' : '未设置';
+      secondVal.classList.toggle('is-empty', !on);
     }
 
     function setErr(input, errEl, msg) {
@@ -1048,7 +1065,7 @@
       var v = inPhone.value.trim();
       if (!v) { setErr(inPhone, errPhone, '请输入手机号'); return false; }
       if (!PHONE_RE.test(v)) { setErr(inPhone, errPhone, '请输入正确的11位手机号'); return false; }
-      if (v === boundPhone) { setErr(inPhone, errPhone, '该手机号已绑定当前账号'); return false; }
+      if (v === boundPhone && modalMode !== 'second') { setErr(inPhone, errPhone, '该手机号已绑定当前账号'); return false; }
       setErr(inPhone, errPhone, '');
       return true;
     }
@@ -1061,9 +1078,18 @@
       return true;
     }
 
-    function openPhoneModal() {
-      $('phone-modal-title').textContent = boundPhone ? '修改手机号' : '绑定手机号';
-      inPhone.value = '';
+    function openPhoneModal(mode) {
+      modalMode = mode === 'second' ? 'second' : 'bind';
+      var isSecond = modalMode === 'second';
+      var phoneLocked = isSecond && !!boundPhone;
+      $('phone-modal-title').textContent = isSecond
+        ? '第二登录设置'
+        : (boundPhone ? '修改手机号' : '绑定手机号');
+      pwdRow.hidden = !isSecond;
+      pwdHintRow.hidden = !isSecond;
+      phoneConfirm.textContent = isSecond ? '确定' : '确定绑定';
+      inPhone.value = phoneLocked ? boundPhone : '';
+      inPhone.readOnly = phoneLocked;
       inPwd.value = '';
       inCode.value = '';
       setErr(inPhone, errPhone, '');
@@ -1071,7 +1097,7 @@
       setErr(inCode, errCode, '');
       renderCodeBtn(); // 倒计时跨弹框保留，防止关闭重开绕过 60s 限制
       mask.hidden = false;
-      setTimeout(function () { inPhone.focus(); }, 0);
+      setTimeout(function () { (phoneLocked ? inPwd : inPhone).focus(); }, 0);
     }
     function closePhoneModal() { mask.hidden = true; }
 
@@ -1099,8 +1125,9 @@
     });
 
     $('phone-confirm').addEventListener('click', function () {
+      var isSecond = modalMode === 'second';
       var okPhone = validatePhone();
-      var okPwd = validatePwd();
+      var okPwd = isSecond ? validatePwd() : true;
       if (!okPhone || !okPwd) return;
       var phone = inPhone.value.trim();
       var code = inCode.value.trim();
@@ -1108,22 +1135,44 @@
       if (!sentCode) { setErr(inCode, errCode, '请先获取验证码'); return; }
       if (phone !== sentPhone) { setErr(inCode, errCode, '手机号与验证码不匹配，请重新获取验证码'); return; }
       if (code !== sentCode) { setErr(inCode, errCode, '验证码错误，请重新输入'); return; }
-      boundPhone = phone;
-      phoneBinding.phone = phone; // 同步给官网第二登录
-      phoneBinding.pwd = inPwd.value;
+      if (isSecond) {
+        if (phone !== boundPhone) {
+          boundPhone = phone;
+          phoneBinding.phone = phone; // 未绑定时在第二登录设置中一并绑定手机号
+        }
+        phoneBinding.pwd = inPwd.value;
+      } else {
+        boundPhone = phone;
+        phoneBinding.phone = phone; // 同步给官网第二登录
+      }
       sentCode = sentPhone = null; // 验证码一次性使用
+      countdown = 0;               // 本次验证已通过，下一次设置可立即重新获取验证码
+      clearInterval(countdownTimer);
+      renderCodeBtn();
       syncPhoneState();
+      syncSecondState();
       closePhoneModal();
-      toast('手机号绑定成功');
+      toast(isSecond ? '第二登录设置成功' : '手机号绑定成功');
     });
 
-    phoneEdit.addEventListener('click', openPhoneModal);
+    phoneEdit.addEventListener('click', function () { openPhoneModal('bind'); });
+    // 第二登录依赖已绑定手机号：未绑定时先提示，确认后直接进入绑定手机号
+    secondEdit.addEventListener('click', function () {
+      if (!boundPhone) {
+        openConfirm('设置第二登录前需先绑定手机号，是否立即绑定？', function () {
+          openPhoneModal('bind');
+        }, { title: '提示', okText: '确认', danger: false });
+        return;
+      }
+      openPhoneModal('second');
+    });
     $('phone-cancel').addEventListener('click', closePhoneModal);
     $('phone-close').addEventListener('click', closePhoneModal);
     mask.addEventListener('click', function (e) { if (e.target === mask) closePhoneModal(); });
 
     if (remind) remind.addEventListener('click', openProfile);
     syncPhoneState();
+    syncSecondState();
 
     // 点击顶部「工作台总览」或侧边菜单时离开账户信息页
     document.querySelectorAll('.nav-btn:not(.rg-switch-btn), .menu-link[data-page]').forEach(function (n) {
@@ -2361,6 +2410,87 @@
   var GROUPS = buildGroups();
 
   /* ==========================================================
+     数据：资源（测试数据）
+     ========================================================== */
+  // 每个资源挂在一个已有资源组下，所属结算单元与资源组保持一致
+  var RES_PRODUCTS = [
+    { name: '云服务器 ECS', prefix: 'i', cat: '计算' },
+    { name: '负载均衡 SLB', prefix: 'lb', cat: '网络' },
+    { name: '私有网络 VPC', prefix: 'vpc', cat: '网络' },
+    { name: '容器引擎 CCE', prefix: 'cce', cat: '容器' },
+    { name: '弹性公网 EIP', prefix: 'eip', cat: '网络' },
+    { name: '云硬盘 CDS', prefix: 'vol', cat: '存储' },
+    { name: '对象存储 OBS', prefix: 'obs', cat: '存储' },
+    { name: '分布式数据库 TiDB', prefix: 'tidb', cat: '数据库' },
+    { name: 'Redis 缓存', prefix: 'redis', cat: '数据库' },
+    { name: 'Web 应用防火墙', prefix: 'waf', cat: '安全' }
+  ];
+  var RES_REGIONS = ['华北-北京', '华北-张家口', '华东-上海', '华东-杭州', '华南-广州', '华中-武汉', '西南-成都'];
+  var RES_ROLE = ['web', 'api', 'db', 'cache', 'gateway', 'worker', 'log', 'test', 'prod', 'gray', 'master', 'node'];
+  var RES_TIERS = ['prod', 'pre', 'gray', 'dev', 'test', 'prod', 'prod'];
+  var RES_COUNT = 137;
+
+  // 固定种子的伪随机数，保证每次刷新数据一致
+  function resRandom(seed) {
+    var s = seed % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return function () {
+      s = s * 16807 % 2147483647;
+      return (s - 1) / 2147483646;
+    };
+  }
+  function resHex(rand, len) {
+    var chars = '0123456789abcdef';
+    var out = '';
+    for (var i = 0; i < len; i++) out += chars[Math.floor(rand() * 16)];
+    return out;
+  }
+  function resPad(n) { return n < 10 ? '0' + n : String(n); }
+  function resFormatTime(d) {
+    return d.getFullYear() + '-' + resPad(d.getMonth() + 1) + '-' + resPad(d.getDate()) + ' ' +
+      resPad(d.getHours()) + ':' + resPad(d.getMinutes()) + ':' + resPad(d.getSeconds());
+  }
+
+  function buildResources() {
+    var rand = resRandom(20261222);
+    var rows = [];
+    // 资源组池：前 10 个种子资源组至少各有 1 条资源，其余随机分散
+    var groupPool = GROUPS.slice(0, 40);
+    for (var i = 0; i < RES_COUNT; i++) {
+      var p = RES_PRODUCTS[i < RES_PRODUCTS.length ? i : Math.floor(rand() * RES_PRODUCTS.length)];
+      var g = groupPool[i < RES_PRODUCTS.length ? i : Math.floor(rand() * groupPool.length)];
+      var role = RES_ROLE[Math.floor(rand() * RES_ROLE.length)];
+      var tier = RES_TIERS[Math.floor(rand() * RES_TIERS.length)];
+      var idx = 100 + Math.floor(rand() * 900);
+      var name = role + '-' + tier + '-' + resPad(idx) + (i % 7 === 0 ? '-bak' : '');
+      // 创建时间落在 2024-01 ~ 2026-12 之间
+      var created = new Date(2024, 0, 1).getTime() + Math.floor(rand() * (Date.UTC(2026, 11, 20) - Date.UTC(2024, 0, 1)));
+      rows.push({
+        id: i + 1,
+        name: name,
+        rid: p.prefix + '-' + resHex(rand, 8),
+        product: p.name,
+        unit: g.unit,
+        group: g.name,
+        groupId: g.gid,
+        region: RES_REGIONS[Math.floor(rand() * RES_REGIONS.length)],
+        cat: p.cat,
+        createdAt: created,
+        createTime: resFormatTime(new Date(created))
+      });
+    }
+    // 让名称在全局更容易区分：追加序号后缀（首个保留原名）
+    var used = Object.create(null);
+    rows.forEach(function (r, k) {
+      if (used[r.name]) r.name = r.name + '-' + resPad(k + 1);
+      used[r.name] = true;
+    });
+    return rows;
+  }
+
+  var RESOURCES = buildResources();
+
+  /* ==========================================================
      通用列表控制器
      ========================================================== */
   function createList(cfg) {
@@ -2378,6 +2508,7 @@
         if (kw && !cfg.match(r, kw)) return false;
         if (state.extra && !cfg.matchExtra(r, state.extra)) return false;
         if (state.tag && !cfg.matchTag(r, state.tag)) return false;
+        if (cfg.filter && !cfg.filter(r)) return false;
         return true;
       });
     }
@@ -2430,10 +2561,14 @@
       render();
     }
 
-    $(cfg.searchBtn).addEventListener('click', doSearch);
-    searchInput.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') doSearch();
-    });
+    if (cfg.searchBtn) $(cfg.searchBtn).addEventListener('click', doSearch);
+    if (cfg.liveSearch) {
+      searchInput.addEventListener('input', doSearch);
+    } else {
+      searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') doSearch();
+      });
+    }
 
     pager.addEventListener('click', function (e) {
       var btn = e.target.closest('.page-btn[data-page]');
@@ -2557,6 +2692,7 @@
     render();
     return {
       render: render,
+      setPage: function (p) { state.page = p; render(); },
       pageRows: function () { return pageRows; },
       currentTag: function () { return state.tag; },
       resetTag: function () { if (resetTagFilter) resetTagFilter(); },
@@ -3484,24 +3620,231 @@
   }
 
   /* ==========================================================
-     视图切换：侧边菜单
+     视图切换：侧边菜单 / 头像下拉 / 首页快捷导航
      ========================================================== */
-  var PAGE_TITLE = { settlementunit: '结算单元', resourcegroup: '资源组管理' };
+  var PAGE_TITLE = {
+    settlementunit: '结算单元',
+    resourcegroup: '资源组管理',
+    resource: '资源管理',
+    permission: '权限管理',
+    secret: '密钥管理',
+    audit: '操作审计',
+    quota: '配额管理'
+  };
+
+  /* ---------- 视图：资源管理（测试数据） ---------- */
+  function parseResDate(str, endOfDay) {
+    var s = String(str || '').trim().replace(/\//g, '-');
+    var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+    if (!m) return NaN;
+    var y = +m[1], mo = +m[2] - 1, d = +m[3];
+    var hh = m[4] != null ? +m[4] : (endOfDay ? 23 : 0);
+    var mm = m[5] != null ? +m[5] : (endOfDay ? 59 : 0);
+    var ss = m[6] != null ? +m[6] : (endOfDay ? 59 : 0);
+    var dt = new Date(y, mo, d, hh, mm, ss);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== d) return NaN;
+    return dt.getTime();
+  }
+
+  function initResourceList() {
+    var productSel = $('res-product-filter');
+    var unitSel = $('res-unit-filter');
+    var groupSel = $('res-group-filter');
+    var dateStart = $('res-date-start');
+    var dateEnd = $('res-date-end');
+    if (!productSel || !unitSel || !groupSel) return;
+
+    var range = { from: NaN, to: NaN };
+
+    // 产品选项取自资源数据中出现过的产品
+    var products = [];
+    RESOURCES.forEach(function (r) {
+      if (products.indexOf(r.product) < 0) products.push(r.product);
+    });
+    products.forEach(function (name) {
+      var opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      productSel.appendChild(opt);
+    });
+
+    // 结算单元选项取自资源数据中出现过的结算单元
+    var units = [];
+    RESOURCES.forEach(function (r) {
+      if (units.indexOf(r.unit) < 0) units.push(r.unit);
+    });
+    units.forEach(function (name) {
+      var opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      unitSel.appendChild(opt);
+    });
+
+    // 资源组选项：选定结算单元后只列出该单元下的资源组
+    function fillGroupOptions() {
+      var unit = unitSel.value;
+      var seen = Object.create(null);
+      var html = '<option value="">全部资源组</option>';
+      RESOURCES.forEach(function (r) {
+        if (unit && r.unit !== unit) return;
+        if (seen[r.groupId]) return;
+        seen[r.groupId] = true;
+        html += '<option value="' + r.groupId + '">' + escapeHtml(r.group) + '</option>';
+      });
+      groupSel.innerHTML = html;
+      if (groupSel.value && !seen[groupSel.value]) groupSel.value = '';
+      groupSel.classList.toggle('placeholder', groupSel.value === '');
+    }
+    fillGroupOptions();
+
+    function syncSelect(sel) {
+      sel.classList.toggle('placeholder', sel.value === '');
+    }
+
+    var list = createList({
+      data: RESOURCES,
+      tbody: 'res-table-body',
+      emptyTip: 'res-empty-tip',
+      searchInput: 'res-search-input',
+      liveSearch: true,
+      pager: 'res-pager',
+      jumpInput: 'res-jump-input',
+      pageSize: 'res-page-size',
+      totalCount: 'res-total-count',
+      currentPage: 'res-current-page',
+      totalPages: 'res-total-pages',
+      prevPage: 'res-prev-page',
+      nextPage: 'res-next-page',
+      // 支持按资源名称或资源 ID 搜索
+      match: function (r, kw) {
+        return r.name.toLowerCase().indexOf(kw) > -1 || r.rid.toLowerCase().indexOf(kw) > -1;
+      },
+      filter: function (r) {
+        if (productSel.value && r.product !== productSel.value) return false;
+        if (unitSel.value && r.unit !== unitSel.value) return false;
+        if (groupSel.value && String(r.groupId) !== groupSel.value) return false;
+        if (!isNaN(range.from) && r.createdAt < range.from) return false;
+        if (!isNaN(range.to) && r.createdAt > range.to) return false;
+        return true;
+      },
+      row: function (r) {
+        return '<tr>' +
+          '<td class="res-name-cell">' +
+          '<div class="res-name" title="' + escapeHtml(r.name) + '">' + escapeHtml(r.name) + '</div>' +
+          '<div class="res-id">' + escapeHtml(r.rid) + '</div>' +
+          '</td>' +
+          '<td title="' + escapeHtml(r.product) + '">' + escapeHtml(r.product) + '</td>' +
+          '<td title="' + escapeHtml(r.unit) + '">' + escapeHtml(r.unit) + '</td>' +
+          '<td title="' + escapeHtml(r.group) + '">' + escapeHtml(r.group) + '</td>' +
+          '<td title="' + escapeHtml(r.region) + '">' + escapeHtml(r.region) + '</td>' +
+          '<td>' + escapeHtml(r.cat) + '</td>' +
+          '<td class="res-time">' + escapeHtml(r.createTime) + '</td>' +
+          '<td><div class="row-actions"><a href="javascript:void(0)">查看详情</a></div></td>' +
+          '</tr>';
+      }
+    });
+
+    productSel.addEventListener('change', function () {
+      syncSelect(productSel);
+      list.setPage(1);
+    });
+    unitSel.addEventListener('change', function () {
+      syncSelect(unitSel);
+      fillGroupOptions();
+      list.setPage(1);
+    });
+    groupSel.addEventListener('change', function () {
+      syncSelect(groupSel);
+      list.setPage(1);
+    });
+
+    function applyDate() {
+      range.from = parseResDate(dateStart.value, false);
+      range.to = parseResDate(dateEnd.value, true);
+      list.setPage(1);
+    }
+    [dateStart, dateEnd].forEach(function (input) {
+      input.addEventListener('change', applyDate);
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') applyDate();
+      });
+    });
+  }
+
+  // 按需准备视图：资源管理来自模板，其余未接入页面给出占位
+  function ensureView(key) {
+    if (!key || $('view-' + key)) return;
+    var body = document.querySelector('#main-container .content-body');
+    if (!body) return;
+
+    if (key === 'resource') {
+      var tpl = $('tpl-view-resource');
+      if (tpl && tpl.content) {
+        var node = tpl.content.firstElementChild;
+        if (node) {
+          body.appendChild(node.cloneNode(true));
+          initResourceList();
+        }
+      }
+      return;
+    }
+
+    var title = PAGE_TITLE[key];
+    if (!title) return;
+    var view = document.createElement('div');
+    view.className = 'card view';
+    view.id = 'view-' + key;
+    view.hidden = true;
+    var tipEl = document.createElement('div');
+    tipEl.className = 'empty-tip';
+    tipEl.textContent = '「' + title + '」页面暂未接入原型';
+    view.appendChild(tipEl);
+    body.appendChild(view);
+  }
 
   function showView(key, label) {
-    document.querySelectorAll('.view').forEach(function (v) {
-      v.hidden = v.id !== 'view-' + (key || '');
+    ensureView(key);
+    var targetId = 'view-' + (key || '');
+    document.querySelectorAll('#main-container .view').forEach(function (v) {
+      v.hidden = v.id !== targetId;
     });
-    document.querySelector('.page-title').textContent = PAGE_TITLE[key] || label;
+    var titleEl = document.querySelector('#main-container .page-title');
+    if (titleEl) titleEl.textContent = PAGE_TITLE[key] || label || '';
     // 资源组管理页右上角带「帮助文档」入口
     $('help-doc').hidden = key !== 'resourcegroup';
   }
 
-  document.querySelectorAll('.menu-link').forEach(function (item) {
+  document.querySelectorAll('#main-container .menu-link[data-page]').forEach(function (item) {
     item.addEventListener('click', function () {
-      document.querySelectorAll('.menu-link').forEach(function (n) { n.classList.remove('active'); });
+      document.querySelectorAll('#main-container .menu-link[data-page]').forEach(function (n) { n.classList.remove('active'); });
       item.classList.add('active');
       showView(item.dataset.page, item.querySelector('span').textContent);
+    });
+  });
+
+  // 头像下拉与首页快捷导航统一走这里：复用侧边菜单的点击逻辑，
+  // 让各覆盖页（个人 / 组织 / 工单 / ECS / 智能体工作台 / 总览）按自己的监听收起
+  function navigateAccessPage(key) {
+    if (!key) return;
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+    var link = document.querySelector('#main-container .menu-link[data-page="' + key + '"]');
+    if (link) link.click();
+  }
+
+  document.querySelectorAll('a[data-nav]').forEach(function (entry) {
+    entry.addEventListener('click', function (e) {
+      e.preventDefault();
+      navigateAccessPage(entry.getAttribute('data-nav'));
+    });
+  });
+
+  document.querySelectorAll('a[data-nav-page="org"]').forEach(function (entry) {
+    entry.addEventListener('click', function (e) {
+      e.preventDefault();
+      var orgEntry = $('ud-org');
+      if (orgEntry) orgEntry.click();
     });
   });
 
@@ -4925,25 +5268,32 @@
 
   function initEcs() {
     var menu = [
-      ['云服务器', 'M4 12a3 3 0 0 1 0-6 4.5 4.5 0 0 1 8.8 1A3 3 0 0 1 12 13M5 8h6v6H5zM5 11h6'],
+      ['云服务器', 'M4 12a3 3 0 0 1 0-6 4.5 4.5 0 0 1 8.8 1A3 3 0 0 1 12 13M5 8h6v6H5zM5 11h6', 'overview'],
       ['云硬盘', 'M1 1h5v5H1zM1 10h5v5H1zM8 2h7M8 5h7M8 11h7M8 14h7'],
       ['快照', 'M1 4h4l1-2h4l1 2h4v10H1zM11 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
       ['镜像', 'M1 2h5v10H1zM10 2h5v10h-5zM2 15h12M4 5v4m8-4v4'],
       ['主机回收站', 'M2 4h12M6 2h4M4 4v10h8V4M7 6v6m2-6v6'],
       ['云硬盘回收站', 'M2 4h12M6 2h4M4 4v10h8V4M7 6v6m2-6v6'],
       ['安全组', 'M8 1l6 3v5q-1 4-6 6-5-2-6-6V4zM5 5h6M5 8h6M5 11h6'],
-      ['弹性伸缩', 'M15 8a7 7 0 1 1-7-7M9 7l5-5m-5 0h5v5M7 9l-4 4'],
-      ['web服务器', 'M1 1h14v5H1zM1 8h14v6H1zM3 3h2M3 10h2'],
+      ['弹性伸缩', 'M15 8a7 7 0 1 1-7-7M9 7l5-5m-5 0h5v5M7 9l-4 4', '', 'child'],
+      ['web服务器', 'M1 1h14v5H1zM1 8h14v6H1zM3 3h2M3 10h2', '', 'child'],
       ['图床', 'M1 1h14v14H1zM1 11l4-4 4 4 3-3 3 3M10 4h2v2h-2z'],
       ['托管集群服务', 'M2 4a6 3 0 1 0 12 0 6 3 0 1 0-12 0v8a6 3 0 0 0 12 0V4M2 8a6 3 0 0 0 12 0'],
       ['代码发布（Furion）', 'M6 2H1v12h14V8M6 6 3 9l3 3m4-6 3 3-3 3M9 3h6m-3-3v6'],
       ['定时任务管理', 'M7 14H1V2h12v5M3 5h8M3 8h4M15 11a4 4 0 1 1-8 0 4 4 0 1 1 8 0M11 9v2l2 1'],
-      ['定价和资源包', 'M2 2h12v13H2zM5 1v4m6-4v4M4 8h8M4 11h5'],
+      ['定价和资源包', 'M2 2h12v13H2zM5 1v4m6-4v4M4 8h8M4 11h5', 'pricing'],
       ['资源组详情', 'M1 1h3v14H1zM6 1h3v14H6zM10 2l3-1 2 13-3 1z']
     ];
-    $('ecs-menu').innerHTML = menu.map(function (item, position) {
-      return '<div><svg viewBox="0 0 16 16"><path d="' + item[1] + '"/></svg>' + item[0] +
-        (position === 7 || position === 8 ? '<span>›</span>' : '') + '</div>';
+    var menuEl = $('ecs-menu');
+    menuEl.innerHTML = menu.map(function (item) {
+      var view = item[2] || '';
+      return '<button type="button" class="ecs-menu-item' + (view === 'overview' ? ' active' : '') + '"' +
+        (view ? ' data-ecs-view="' + view + '"' : '') +
+        (view === 'overview' ? ' aria-current="page"' : '') + '>' +
+        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + item[1] + '"/></svg>' +
+        '<span class="ecs-menu-label">' + item[0] + '</span>' +
+        (item[3] === 'child' ? '<span class="ecs-menu-arrow" aria-hidden="true">›</span>' : '') +
+        '</button>';
     }).join('');
     var relatedProducts = [
       { name: '云硬盘 CDS', items: ['云硬盘', '快照', '云硬盘回收站', '定价和资源包', '资源组详情'] },
@@ -4951,7 +5301,7 @@
       { name: '负载均衡 SLB', items: ['负载均衡实例', '监听器', '后端服务器组', '资源组详情'] },
       { name: '弹性公网 EIP', items: ['弹性公网 IP', '共享带宽', '定价和资源包', '资源组详情'] }
     ];
-    var icons = new Map(menu);
+    var icons = new Map(menu.map(function (item) { return [item[0], item[1]]; }));
     icons.set('专有网络', 'M6 1h4v4H6zM1 11h4v4H1zM11 11h4v4h-4zM8 5v3M3 11V8h10v3');
     icons.set('子网', 'M1 1h5v5H1zM10 10h5v5h-5zM6 3h7v7M3 6v7h7');
     icons.set('路由表', 'M1 5h13l-3-3m4 9H2l3 3');
@@ -4981,7 +5331,7 @@
       });
       related.appendChild(group);
     });
-    if (relatedProducts.length) $('ecs-menu').appendChild(related);
+    if (relatedProducts.length) menuEl.appendChild(related);
     $('ecs-star').addEventListener('click', function () {
       var selected = this.getAttribute('aria-pressed') !== 'true';
       this.setAttribute('aria-pressed', selected);
@@ -5017,6 +5367,256 @@
       $('ecs-tabs').querySelector('.active').click();
       toast('已刷新');
     });
+
+    var overviewView = $('ecs-overview-view');
+    var pricingView = $('ecs-pricing-view');
+    var currentPage = $('ecs-current-page');
+
+    function showEcsView(view) {
+      var isPricing = view === 'pricing';
+      overviewView.hidden = isPricing;
+      pricingView.hidden = !isPricing;
+      currentPage.textContent = isPricing ? '定价和资源包' : '项目概览';
+      menuEl.querySelectorAll('.ecs-menu-item').forEach(function (item) {
+        var active = item.getAttribute('data-ecs-view') === (isPricing ? 'pricing' : 'overview');
+        item.classList.toggle('active', active);
+        if (active) {
+          item.setAttribute('aria-current', 'page');
+        } else {
+          item.removeAttribute('aria-current');
+        }
+      });
+      $('ecs-scroll').scrollTop = 0;
+    }
+
+    ecsOpenOverview = function () {
+      showEcsView('overview');
+      menuEl.querySelectorAll('details[open]').forEach(function (group) { group.open = false; });
+      menuEl.scrollTop = 0;
+      $('ecs-scroll').scrollTop = 0;
+      $('ecs-tabs').firstElementChild.click();
+    };
+
+    menuEl.addEventListener('click', function (event) {
+      var item = event.target.closest('.ecs-menu-item');
+      if (!item) return;
+      var view = item.getAttribute('data-ecs-view');
+      if (!view) {
+        toast(item.querySelector('.ecs-menu-label').textContent + '页面暂未接入原型');
+        return;
+      }
+      showEcsView(view);
+    });
+
+    // 按量计费项：标准价 + 官方折扣 + 用户专属折扣（10.00 折 = 不打折）
+    var ECS_PRICES = [
+      { name: '[ECS]通用型 g6 实例', tag: '默认', price: 0.42, unit: '1小时', official: 10, mine: 10 },
+      { name: '[ECS]计算型 c6 实例', tag: '默认', price: 0.68, unit: '1小时', official: 9.5, mine: 9.5 },
+      { name: '[ECS]内存型 r6 实例', tag: '默认', price: 0.82, unit: '1小时', official: 10, mine: 9 },
+      { name: '[ECS]GPU 计算型 gn7 实例', tag: '默认', price: 12.6, unit: '1小时', official: 10, mine: 10 },
+      { name: '[ECS]公网出流量', tag: '默认', price: 0.8, unit: '1GB', official: 10, mine: 10 },
+      { name: '[ECS]公网固定带宽', tag: '默认', price: 0.063, unit: '1Mbps·小时', official: 10, mine: 8.5 },
+      { name: '[ECS]系统盘 SSD', tag: '默认', price: 0.0014, unit: '1GB·小时', official: 10, mine: 10 },
+      { name: '[ECS]快照存储', tag: '默认', price: 0.00017, unit: '1GB·小时', official: 10, mine: 10 }
+    ];
+    var priceBody = $('ecs-price-body');
+    var priceSortBtn = $('ecs-price-sort');
+
+    function fmtUnitPrice(value, unit) {
+      var text = String(Math.round(value * 100000) / 100000);
+      return '￥' + text + '/' + unit;
+    }
+
+    function fmtUnitPriceHtml(value, unit) {
+      var text = String(Math.round(value * 100000) / 100000);
+      return '<span class="ecs-money-amount">￥' + text + '</span><span class="ecs-money-unit">/' + escapeHtml(unit) + '</span>';
+    }
+
+    function renderEcsPrices() {
+      var sort = priceSortBtn.getAttribute('data-sort');
+      var rows = ECS_PRICES.slice();
+      if (sort !== 'none') {
+        rows.sort(function (a, b) {
+          var cmp = a.name.localeCompare(b.name, 'zh-CN');
+          return sort === 'asc' ? cmp : -cmp;
+        });
+      }
+      priceBody.innerHTML = rows.map(function (row) {
+        return '<tr>' +
+          '<td><span class="ecs-price-name">' + escapeHtml(row.name) + '</span></td>' +
+          '<td><span class="ecs-tag">' + escapeHtml(row.tag) + '</span></td>' +
+          '<td><span class="ecs-money">' + fmtUnitPriceHtml(row.price, row.unit) + '</span></td>' +
+          '<td><div class="ecs-discount"><b>' + row.official.toFixed(2) + '</b>' +
+            '<small class="ecs-discount-label">官方折扣价：</small><small class="ecs-discount-value">' + fmtUnitPriceHtml(row.price * row.official / 10, row.unit) + '</small></div></td>' +
+          '<td><div class="ecs-discount"><b>' + row.mine.toFixed(2) + '</b>' +
+            '<small class="ecs-discount-label">购买价：</small><small class="ecs-discount-value">' + fmtUnitPriceHtml(row.price * row.mine / 10, row.unit) + '</small></div></td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    priceSortBtn.addEventListener('click', function () {
+      var next = { none: 'asc', asc: 'desc', desc: 'none' }[priceSortBtn.getAttribute('data-sort')];
+      priceSortBtn.setAttribute('data-sort', next);
+      renderEcsPrices();
+    });
+
+    // 可售资源包：默认按名称排序，“最新”按上架日期倒序
+    var ECS_PACKAGE_TYPES = [
+      {
+        name: '共享型虚拟机_总价节省包_国内',
+        desc: '不适用于“抢占式实例”、“轻量应用型”规格，以及“海外地域”的按量计费实例',
+        deductionLabel: '每小时抵扣',
+        deductionValue: '￥ 10',
+        durationLabel: '持续抵扣',
+        durationValue: '30天',
+        discount: '3.70 折',
+        price: '2664',
+        standardPrice: '7200',
+        date: '2026-10-12'
+      },
+      {
+        name: '裸金属CPU_总价节省包_100_国内',
+        desc: '不适用于“整机租赁”、“自主采购”型计费方式的裸金属实例',
+        deductionLabel: '每天抵扣',
+        deductionValue: '￥ 100',
+        durationLabel: '持续抵扣',
+        durationValue: '30天',
+        discount: '5.90 折',
+        price: '1770',
+        standardPrice: '3000',
+        date: '2026-11-26'
+      },
+      {
+        name: '企业型1代虚拟机_总价节省包_国内',
+        desc: '不适用于“抢占式实例”、“轻量应用型”规格，以及“海外地域”的按量计费实例',
+        deductionLabel: '每小时抵扣',
+        deductionValue: '￥ 10',
+        durationLabel: '持续抵扣',
+        durationValue: '30天',
+        discount: '3.65 折',
+        price: '2628',
+        standardPrice: '7200',
+        date: '2026-12-05'
+      },
+      {
+        name: '企业型2代虚拟机_总价节省包_国内',
+        desc: '不适用于“抢占式实例”、“轻量应用型”规格，以及“海外地域”的按量计费实例',
+        deductionLabel: '每小时抵扣',
+        deductionValue: '￥ 10',
+        durationLabel: '持续抵扣',
+        durationValue: '30天',
+        discount: '4.00 折',
+        price: '2880',
+        standardPrice: '7200',
+        date: '2026-12-18'
+      }
+    ];
+    var ECS_OWNED_PACKAGES = [
+      { id: 'ECS-CPU-202612-001', name: '计算资源包', total: '1,000 核时', remaining: '328 核时', used: 67, expires: '2027-03-31 23:59', active: true },
+      { id: 'ECS-NET-202612-002', name: '公网流量包', total: '500 GB', remaining: '164 GB', used: 67, expires: '2027-06-30 23:59', active: true },
+      { id: 'ECS-CPU-202611-003', name: '计算资源包', total: '2,000 核时', remaining: '0 核时', used: 100, expires: '2026-11-30 23:59', active: false }
+    ];
+
+    var pkgList = $('ecs-pkg-cards');
+    var pkgSortBtns = pricingView.querySelectorAll('[data-pkg-sort]');
+    function renderEcsPackages(sort) {
+      var items = ECS_PACKAGE_TYPES.slice().sort(function (a, b) {
+        return sort === 'latest' ? b.date.localeCompare(a.date) : a.name.localeCompare(b.name, 'zh-CN');
+      });
+      if (!items.length) {
+        pkgList.innerHTML = '<div class="ecs-pkg-empty">' +
+          '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 6l16 8v20l-16 8-16-8V14z" fill="#eef2f7" stroke="#c9d3de"/><path d="M8 14l16 8 16-8M24 22v20" stroke="#c9d3de"/></svg>' +
+          '<span>暂无数据</span></div>';
+        return;
+      }
+      pkgList.innerHTML = '<div class="ecs-pkg-grid">' + items.map(function (item) {
+        return '<article class="ecs-pkg-card">' +
+          '<span class="ecs-pkg-ribbon">总价节省</span>' +
+          '<h3 class="ecs-pkg-card__title" title="' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + '</h3>' +
+          '<p class="ecs-pkg-card__desc" title="' + escapeHtml(item.desc) + '">' + escapeHtml(item.desc) + '</p>' +
+          '<div class="ecs-pkg-card__deduction">' +
+            '<div class="ecs-pkg-deduct-row"><span>' + escapeHtml(item.deductionLabel) + '</span><strong>' + escapeHtml(item.deductionValue) + '</strong></div>' +
+            '<div class="ecs-pkg-deduct-row"><span>' + escapeHtml(item.durationLabel) + '</span><strong>' + escapeHtml(item.durationValue) + '</strong></div>' +
+          '</div>' +
+          '<div class="ecs-pkg-card__price-row">' +
+            '<div class="ecs-pkg-card__prices">' +
+              '<span class="ecs-pkg-discount">' + escapeHtml(item.discount) + '</span>' +
+              '<div class="ecs-pkg-purchase">购买价：<strong><small>￥</small>' + escapeHtml(item.price) + '</strong></div>' +
+              '<div class="ecs-pkg-standard">官方标准价：￥ ' + escapeHtml(item.standardPrice) + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn-primary ecs-pkg-buy" data-pkg-name="' + escapeHtml(item.name) + '">立即购买</button>' +
+          '</div>' +
+          '</article>';
+      }).join('') + '</div>';
+    }
+    pkgSortBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        pkgSortBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderEcsPackages(btn.getAttribute('data-pkg-sort'));
+      });
+    });
+    renderEcsPackages('name');
+
+    var ECS_DEDUCTIONS = [
+      { time: '2026-12-21 23:00', pkg: 'ECS-CPU-202612-001', item: '[ECS]通用型 g6 实例', res: 'ins-8f2k1a', usage: '24 核时', amount: '10.08' },
+      { time: '2026-12-21 23:00', pkg: 'ECS-NET-202612-002', item: '[ECS]公网出流量', res: 'eip-3c9d70', usage: '12.6 GB', amount: '10.08' },
+      { time: '2026-12-20 23:00', pkg: 'ECS-CPU-202612-001', item: '[ECS]计算型 c6 实例', res: 'ins-2m7q5e', usage: '16 核时', amount: '10.34' },
+      { time: '2026-12-20 23:00', pkg: 'ECS-NET-202612-002', item: '[ECS]公网出流量', res: 'eip-3c9d70', usage: '9.4 GB', amount: '7.52' }
+    ];
+    $('ecs-deduct-body').innerHTML = ECS_DEDUCTIONS.map(function (d) {
+      return '<tr><td>' + d.time + '</td><td>' + d.pkg + '</td><td>' + escapeHtml(d.item) + '</td><td>' + d.res +
+        '</td><td>' + d.usage + '</td><td><span class="ecs-money">' + d.amount + '</span></td></tr>';
+    }).join('');
+    $('ecs-deduct-count').textContent = '共 ' + ECS_DEDUCTIONS.length + ' 条';
+    $('ecs-pkg-body').innerHTML = ECS_OWNED_PACKAGES.map(function (item) {
+      var statusClass = item.active ? 'active' : 'expired';
+      return '<tr>' +
+        '<td>' + escapeHtml(item.id) + '</td>' +
+        '<td>' + escapeHtml(item.name) + '</td>' +
+        '<td>' + escapeHtml(item.total) + ' / ' + escapeHtml(item.remaining) + '</td>' +
+        '<td><span class="ecs-pkg-usage' + (item.active ? '' : ' is-expired') + '">' +
+          '<span class="ecs-pkg-progress"><i style="width:' + item.used + '%"></i></span>' +
+          '<strong>' + item.used + '%</strong></span></td>' +
+        '<td>' + escapeHtml(item.expires) + '</td>' +
+        '<td><span class="ecs-status-pill ecs-status-pill--' + statusClass + '">' +
+          (item.active ? '生效中' : '已过期') + '</span></td>' +
+        '<td><button type="button" class="ecs-link-btn ecs-pkg-detail" data-pkg-id="' + escapeHtml(item.id) + '">抵扣明细</button></td>' +
+        '</tr>';
+    }).join('');
+    var activePackages = ECS_OWNED_PACKAGES.filter(function (item) { return item.active; }).length;
+    $('ecs-pkg-count').textContent = '共 ' + ECS_OWNED_PACKAGES.length + ' 个，其中 ' + activePackages + ' 个生效中';
+
+    pricingView.addEventListener('click', function (event) {
+      var buy = event.target.closest('.ecs-pkg-buy');
+      if (buy) {
+        toast('已打开' + buy.getAttribute('data-pkg-name') + '购买页（原型演示）');
+        return;
+      }
+      var detail = event.target.closest('.ecs-pkg-detail');
+      if (detail) {
+        showPricingTab('deduct');
+      }
+    });
+
+    var pricingTabs = pricingView.querySelectorAll('[data-pricing-tab]');
+    function showPricingTab(name) {
+      pricingTabs.forEach(function (tab) {
+        var active = tab.getAttribute('data-pricing-tab') === name;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+      $('ecs-pricing-panel').hidden = name !== 'pricing';
+      $('ecs-owned-panel').hidden = name !== 'owned';
+      $('ecs-deduct-panel').hidden = name !== 'deduct';
+    }
+    pricingTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        showPricingTab(tab.getAttribute('data-pricing-tab'));
+      });
+    });
+
+    renderEcsPrices();
+
     document.querySelectorAll('.menu-link[data-page]').forEach(function (link) {
       link.addEventListener('click', function () { $('ecs-page').hidden = true; });
     });
@@ -5034,8 +5634,132 @@
     var steps = $('ticket-steps');
     var productSearch = $('ticket-product-search');
     var productResult = $('ticket-product-result');
+    var productCombobox = $('ticket-product-combobox');
+    var productSuggestions = $('ticket-product-suggestions');
     var categories = productColumns().flat();
     var order = ['智能体', 'Serverless', '计算', '数据库', '存储', '大数据', 'AI开发', '媒体云', '数智应用'];
+    var productOptions = [];
+    var activeSuggestion = -1;
+    var suggestionKeyword = '';
+    var selectedProduct = '';
+    var selectedKeyword = '';
+
+    function appendHighlighted(parent, text, keyword) {
+      if (!keyword) {
+        parent.appendChild(document.createTextNode(text));
+        return;
+      }
+      var lower = text.toLowerCase();
+      var cursor = 0;
+      var position = lower.indexOf(keyword, cursor);
+      if (position < 0) {
+        parent.appendChild(document.createTextNode(text));
+        return;
+      }
+      while (position > -1) {
+        if (position > cursor) parent.appendChild(document.createTextNode(text.slice(cursor, position)));
+        var mark = document.createElement('mark');
+        mark.className = 'ticket-match';
+        mark.textContent = text.slice(position, position + keyword.length);
+        parent.appendChild(mark);
+        cursor = position + keyword.length;
+        position = lower.indexOf(keyword, cursor);
+      }
+      if (cursor < text.length) parent.appendChild(document.createTextNode(text.slice(cursor)));
+    }
+
+    function renderProductButton(button, name, keyword) {
+      button.textContent = '';
+      appendHighlighted(button, name, keyword);
+      if (button.dataset.badge) {
+        var badge = document.createElement('span');
+        badge.className = 'apd-badge apd-badge--' + button.dataset.badge;
+        badge.textContent = button.dataset.badge === 'hot' ? 'Hot' : 'New';
+        button.appendChild(badge);
+      }
+    }
+
+    function closeSuggestions() {
+      productSuggestions.hidden = true;
+      productSearch.setAttribute('aria-expanded', 'false');
+      productSearch.removeAttribute('aria-activedescendant');
+      activeSuggestion = -1;
+    }
+
+    function setActiveSuggestion(next) {
+      var options = productSuggestions.querySelectorAll('.ticket-product-option');
+      if (!options.length) {
+        activeSuggestion = -1;
+        return;
+      }
+      activeSuggestion = (next + options.length) % options.length;
+      Array.from(options).forEach(function (option, position) {
+        option.classList.toggle('is-active', position === activeSuggestion);
+        option.setAttribute('aria-selected', String(position === activeSuggestion));
+      });
+      productSearch.setAttribute('aria-activedescendant', options[activeSuggestion].id);
+      options[activeSuggestion].scrollIntoView({ block: 'nearest' });
+    }
+
+    function renderSuggestions(rawQuery) {
+      var keyword = rawQuery.trim().toLowerCase();
+      suggestionKeyword = keyword;
+      var matches = productOptions.filter(function (name) {
+        return !keyword || name.toLowerCase().indexOf(keyword) > -1;
+      });
+      productSuggestions.innerHTML = '';
+      activeSuggestion = -1;
+      productSearch.removeAttribute('aria-activedescendant');
+
+      if (!matches.length) {
+        var empty = document.createElement('div');
+        empty.className = 'ticket-product-empty';
+        empty.textContent = '未找到相关产品';
+        productSuggestions.appendChild(empty);
+      } else {
+        matches.forEach(function (name, position) {
+          var option = document.createElement('button');
+          option.type = 'button';
+          option.id = 'ticket-product-option-' + position;
+          option.className = 'ticket-product-option';
+          option.setAttribute('role', 'option');
+          option.setAttribute('aria-selected', 'false');
+          option.dataset.productLabel = name;
+          appendHighlighted(option, name, keyword);
+          productSuggestions.appendChild(option);
+        });
+      }
+      productSuggestions.hidden = false;
+      productSearch.setAttribute('aria-expanded', 'true');
+    }
+
+    function openSuggestions() {
+      if (!productSuggestions.hidden) return;
+      var browsingSelected = selectedProduct && productSearch.value === selectedProduct;
+      renderSuggestions(browsingSelected ? '' : productSearch.value);
+    }
+
+    function selectProductOption(productName) {
+      var highlight = suggestionKeyword;
+      productSearch.value = productName;
+      selectedProduct = productName;
+      selectedKeyword = highlight;
+      closeSuggestions();
+      applyProductFilter(productName, highlight);
+    }
+
+    function runProductSearch() {
+      var rawValue = productSearch.value;
+      var keyword = rawValue.trim().toLowerCase();
+      var isSelected = selectedProduct && rawValue === selectedProduct;
+      var highlight = isSelected ? selectedKeyword : keyword;
+      if (!isSelected) {
+        selectedProduct = '';
+        selectedKeyword = keyword;
+      }
+      closeSuggestions();
+      applyProductFilter(rawValue, highlight);
+    }
 
     function show(view) {
       var history = view === 'history';
@@ -5049,6 +5773,7 @@
       form.hidden = view !== 'form';
       records.hidden = !history;
       $('ticket-guide').hidden = true;
+      if (view !== 'catalog') closeSuggestions();
       scroll.scrollTop = 0;
       if (!catalog.hidden) highlight(0);
     }
@@ -5060,6 +5785,7 @@
     }
 
     var sections = [];
+    var seenProducts = {};
     order.forEach(function (title, position) {
       var category = categories.find(function (group) { return group.title === title; });
       var section = document.createElement('section');
@@ -5068,13 +5794,13 @@
         if (['云短信 SMS', '域名管理 DNS', '证书管理 SSL'].includes(item.name)) return;
         var name = item.name === '文件系统 PoleFS' ? '文件存储 CEPHFS' : item.name;
         var button = document.createElement('button');
-        button.textContent = name;
         button.dataset.productName = name.toLowerCase();
-        if (item.badge) {
-          var badge = document.createElement('span');
-          badge.className = 'apd-badge apd-badge--' + item.badge;
-          badge.textContent = item.badge === 'hot' ? 'Hot' : 'New';
-          button.appendChild(badge);
+        button.dataset.productLabel = name;
+        if (item.badge) button.dataset.badge = item.badge;
+        renderProductButton(button, name, '');
+        if (!seenProducts[name]) {
+          seenProducts[name] = true;
+          productOptions.push(name);
         }
         button.addEventListener('click', function () {
           $('ticket-product').textContent = name;
@@ -5094,14 +5820,18 @@
       index.appendChild(link);
     });
 
-    function applyProductFilter() {
-      var query = productSearch.value.trim().toLowerCase();
+    function applyProductFilter(filterTerm, highlightTerm) {
+      var rawFilter = typeof filterTerm === 'string' ? filterTerm : productSearch.value;
+      var rawHighlight = typeof highlightTerm === 'string' ? highlightTerm : rawFilter;
+      var query = rawFilter.trim().toLowerCase();
+      var highlightQuery = rawHighlight.trim().toLowerCase();
       var matched = 0;
       sections.forEach(function (entry, position) {
         var sectionMatched = 0;
         entry.buttons.forEach(function (button) {
           var isMatch = !query || button.dataset.productName.indexOf(query) > -1;
           button.hidden = !isMatch;
+          renderProductButton(button, button.dataset.productLabel, highlightQuery);
           if (isMatch) sectionMatched++;
         });
         entry.section.hidden = !sectionMatched;
@@ -5114,10 +5844,55 @@
       highlight(firstVisible < 0 ? 0 : firstVisible);
     }
 
-    productSearch.addEventListener('keydown', function (event) {
-      if (event.key === 'Enter') { event.preventDefault(); applyProductFilter(); }
+    productSearch.addEventListener('input', function () {
+      selectedProduct = '';
+      selectedKeyword = '';
+      renderSuggestions(productSearch.value);
+      if (!productSearch.value.trim()) applyProductFilter('', '');
     });
-    $('ticket-product-search-btn').addEventListener('click', applyProductFilter);
+    productSearch.addEventListener('focus', function () {
+      openSuggestions();
+    });
+    productSearch.addEventListener('click', function () {
+      openSuggestions();
+    });
+    productSearch.addEventListener('keydown', function (event) {
+      if (event.isComposing || event.keyCode === 229) return;
+      var options = productSuggestions.querySelectorAll('.ticket-product-option');
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (productSuggestions.hidden) {
+          openSuggestions();
+          options = productSuggestions.querySelectorAll('.ticket-product-option');
+        }
+        if (options.length) {
+          setActiveSuggestion(activeSuggestion + (event.key === 'ArrowDown' ? 1 : -1));
+        }
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        if (!productSuggestions.hidden && activeSuggestion > -1 && options[activeSuggestion]) {
+          selectProductOption(options[activeSuggestion].dataset.productLabel);
+        } else {
+          runProductSearch();
+        }
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        closeSuggestions();
+      } else if (event.key === 'Tab') {
+        closeSuggestions();
+      }
+    });
+    productSuggestions.addEventListener('click', function (event) {
+      var option = event.target.closest('.ticket-product-option');
+      if (!option) return;
+      selectProductOption(option.dataset.productLabel);
+    });
+    $('ticket-product-search-btn').addEventListener('click', function () {
+      runProductSearch();
+    });
+    document.addEventListener('click', function (event) {
+      if (!productCombobox.contains(event.target)) closeSuggestions();
+    });
     steps.querySelector('[data-ticket-step="catalog"]').addEventListener('click', function () { show('catalog'); });
     steps.querySelector('[data-ticket-step="form"]').addEventListener('click', function () {
       if ($('ticket-product').textContent) show('form');
