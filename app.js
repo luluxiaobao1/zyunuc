@@ -7,6 +7,12 @@
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
+  function hidePages() {
+    for (var i = 0; i < arguments.length; i++) {
+      var page = $(arguments[i]);
+      if (page) page.hidden = true;
+    }
+  }
   var ecsOpenOverview = null;
 
   /* ==========================================================
@@ -42,8 +48,7 @@
     dashPage.querySelectorAll('.dash-section').forEach(function (sec) { initTabs(sec); });
 
     function showDashboard() {
-      $('ecs-page').hidden = true;
-      $('ticket-page').hidden = true;
+      hidePages('ecs-page', 'ticket-page', 'profile-page', 'org-page', 'agent-wb-page');
       dashPage.hidden = false;
       mainContainer.hidden = true;
       dashBtn.style.background = '#EEF6FF';
@@ -968,8 +973,7 @@
     if (!page || !entry) return;
 
     function openProfile(tabKey) {
-      $('ecs-page').hidden = true;
-      $('ticket-page').hidden = true;
+      hidePages('ecs-page', 'ticket-page', 'org-page', 'agent-wb-page');
       switchProfileTab(typeof tabKey === 'string' ? tabKey : 'account');
       // 总览页打开时先收起，避免两层叠加
       if (dashPage && !dashPage.hidden) {
@@ -999,6 +1003,7 @@
     var remind = $('phone-remind');
     var phoneVal = $('pf-phone-val');
     var phoneEdit = $('pf-phone-edit');
+    var phoneEditLabel = $('pf-phone-edit-label');
     var secondVal = $('pf-second-val');
     var secondEdit = $('pf-second-edit');
     var mask = $('phone-mask');
@@ -1015,7 +1020,40 @@
     var modalMode = 'bind';        // bind：手机绑定；second：第二登录设置
     var PWD_RULE_TIP = '密码不少于8位，须同时包含大写字母、小写字母和数字';
 
+    // 修改手机号弹窗：第一步验证原手机号，第二步绑定新手机号
+    var chMask = $('phone-change-mask');
+    var chOldPhone = $('pc-old-phone');
+    var chOldCode = $('pc-old-code');
+    var chOldCodeBtn = $('pc-old-code-btn');
+    var chOldCodeErr = $('pc-old-code-error');
+    var chOldCodeHint = $('pc-old-code-hint');
+    var chNewPhone = $('pc-new-phone');
+    var chNewPhoneErr = $('pc-new-phone-error');
+    var chNewCode = $('pc-new-code');
+    var chNewCodeBtn = $('pc-new-code-btn');
+    var chNewCodeErr = $('pc-new-code-error');
+    var chNewCodeHint = $('pc-new-code-hint');
+    var chStep1 = $('phone-change-step1');
+    var chStep2 = $('phone-change-step2');
+    var chSteps = $('phone-change-steps');
+    var chConfirm = $('phone-change-confirm');
+    var chPrev = $('phone-change-prev');
+    var chStep = 1;
+    var chOldSentCode = null;
+    var chOldCountdown = 0;
+    var chOldTimer = null;
+    var chNewSentCode = null;
+    var chNewSentPhone = null;
+    var chNewCountdown = 0;
+    var chNewTimer = null;
+    var CH_OLD_HINT = '验证码将发送至原手机号，60 秒后可重新获取。';
+    var CH_NEW_HINT = '验证码将发送至新手机号，60 秒后可重新获取。';
+
     function maskPhone(p) { return p.slice(0, 3) + '****' + p.slice(7); }
+
+    function genSmsCode() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
 
     function checkPwdRule(v) {
       return v.length >= 8 && /[a-z]/.test(v) && /[A-Z]/.test(v) && /\d/.test(v);
@@ -1026,6 +1064,8 @@
       if (remind) remind.hidden = bound;
       phoneVal.textContent = bound ? maskPhone(boundPhone) : '暂无绑定';
       phoneVal.classList.toggle('is-empty', !bound);
+      if (phoneEditLabel) phoneEditLabel.textContent = bound ? '修改' : '编辑';
+      phoneEdit.setAttribute('aria-label', bound ? '修改手机号' : '绑定手机号');
     }
 
     function syncSecondState() {
@@ -1155,7 +1195,200 @@
       toast(isSecond ? '第二登录设置成功' : '手机号绑定成功');
     });
 
-    phoneEdit.addEventListener('click', function () { openPhoneModal('bind'); });
+    /* ---------- 修改手机号：先验证原手机号，再绑定新手机号 ---------- */
+    function renderChCodeBtn(btn, cd, sent) {
+      if (cd > 0) {
+        btn.disabled = true;
+        btn.textContent = cd + 's 后重新获取';
+      } else {
+        btn.disabled = false;
+        btn.textContent = sent ? '重新获取' : '获取验证码';
+      }
+    }
+
+    function startChCountdown(which) {
+      var isOld = which === 'old';
+      var btn = isOld ? chOldCodeBtn : chNewCodeBtn;
+      clearInterval(isOld ? chOldTimer : chNewTimer);
+      var timer = setInterval(function () {
+        if (isOld) {
+          chOldCountdown--;
+          renderChCodeBtn(btn, chOldCountdown, !!chOldSentCode);
+          if (chOldCountdown <= 0) clearInterval(chOldTimer);
+        } else {
+          chNewCountdown--;
+          renderChCodeBtn(btn, chNewCountdown, !!chNewSentCode);
+          if (chNewCountdown <= 0) clearInterval(chNewTimer);
+        }
+      }, 1000);
+      if (isOld) chOldTimer = timer;
+      else chNewTimer = timer;
+    }
+
+    function resetChangeOldStep() {
+      clearInterval(chOldTimer);
+      chOldTimer = null;
+      chOldCountdown = 0;
+      chOldSentCode = null;
+      chOldCode.value = '';
+      setErr(chOldCode, chOldCodeErr, '');
+      chOldCodeHint.textContent = CH_OLD_HINT;
+      renderChCodeBtn(chOldCodeBtn, 0, false);
+    }
+
+    function resetChangeNewStep() {
+      clearInterval(chNewTimer);
+      chNewTimer = null;
+      chNewCountdown = 0;
+      chNewSentCode = null;
+      chNewSentPhone = null;
+      chNewPhone.value = '';
+      chNewCode.value = '';
+      setErr(chNewPhone, chNewPhoneErr, '');
+      setErr(chNewCode, chNewCodeErr, '');
+      chNewCodeHint.textContent = CH_NEW_HINT;
+      renderChCodeBtn(chNewCodeBtn, 0, false);
+    }
+
+    function showChangeStep(step) {
+      chStep = step;
+      chStep1.hidden = step !== 1;
+      chStep2.hidden = step !== 2;
+      chSteps.querySelectorAll('.phone-step').forEach(function (el) {
+        var n = parseInt(el.getAttribute('data-step'), 10);
+        el.classList.toggle('is-active', n === step);
+        el.classList.toggle('is-done', n < step);
+      });
+      chPrev.hidden = step !== 2;
+      chConfirm.textContent = step === 1 ? '下一步' : '确定修改';
+    }
+
+    function resetChangeModal() {
+      resetChangeOldStep();
+      resetChangeNewStep();
+      chOldPhone.value = boundPhone ? maskPhone(boundPhone) : '';
+      chOldCodeHint.textContent = boundPhone
+        ? '验证码将发送至原手机号 ' + maskPhone(boundPhone) + '，60 秒后可重新获取。'
+        : CH_OLD_HINT;
+      showChangeStep(1);
+    }
+
+    function openPhoneChangeModal() {
+      if (!boundPhone) { openPhoneModal('bind'); return; }
+      resetChangeModal();
+      chMask.hidden = false;
+      setTimeout(function () { chOldCode.focus(); }, 0);
+    }
+
+    function closePhoneChangeModal() {
+      clearInterval(chOldTimer);
+      clearInterval(chNewTimer);
+      chOldTimer = chNewTimer = null;
+      chOldCountdown = chNewCountdown = 0;
+      chOldSentCode = chNewSentCode = chNewSentPhone = null;
+      chMask.hidden = true;
+    }
+
+    function validateNewPhone() {
+      var v = chNewPhone.value.trim();
+      if (!v) { setErr(chNewPhone, chNewPhoneErr, '请输入新手机号'); return false; }
+      if (!PHONE_RE.test(v)) { setErr(chNewPhone, chNewPhoneErr, '请输入正确的11位手机号'); return false; }
+      if (v === boundPhone) { setErr(chNewPhone, chNewPhoneErr, '新手机号不能与原手机号相同'); return false; }
+      setErr(chNewPhone, chNewPhoneErr, '');
+      return true;
+    }
+
+    // 仅允许输入数字
+    [chOldCode, chNewPhone, chNewCode].forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        var clean = inp.value.replace(/\D/g, '');
+        if (clean !== inp.value) inp.value = clean;
+      });
+    });
+    chOldCode.addEventListener('input', function () { if (!chOldCodeErr.hidden) setErr(chOldCode, chOldCodeErr, ''); });
+    chNewPhone.addEventListener('blur', function () { if (chNewPhone.value) validateNewPhone(); });
+    chNewPhone.addEventListener('input', function () {
+      if (!chNewPhoneErr.hidden) validateNewPhone();
+      if (!chNewCodeErr.hidden) setErr(chNewCode, chNewCodeErr, '');
+    });
+    chNewCode.addEventListener('input', function () { if (!chNewCodeErr.hidden) setErr(chNewCode, chNewCodeErr, ''); });
+
+    chOldCodeBtn.addEventListener('click', function () {
+      if (chOldCountdown > 0 || !boundPhone) return;
+      // 原型模拟：生成 6 位验证码并通过 toast 告知（真实环境由短信下发至原手机号）
+      chOldSentCode = genSmsCode();
+      chOldCountdown = 60;
+      renderChCodeBtn(chOldCodeBtn, chOldCountdown, true);
+      startChCountdown('old');
+      toast('验证码已发送至 ' + maskPhone(boundPhone) + '（演示验证码：' + chOldSentCode + '）');
+      chOldCode.focus();
+    });
+
+    chNewCodeBtn.addEventListener('click', function () {
+      if (chNewCountdown > 0 || !validateNewPhone()) return;
+      chNewSentPhone = chNewPhone.value.trim();
+      chNewSentCode = genSmsCode();
+      chNewCountdown = 60;
+      renderChCodeBtn(chNewCodeBtn, chNewCountdown, true);
+      startChCountdown('new');
+      toast('验证码已发送至 ' + maskPhone(chNewSentPhone) + '（演示验证码：' + chNewSentCode + '）');
+      chNewCode.focus();
+    });
+
+    chConfirm.addEventListener('click', function () {
+      if (chStep === 1) {
+        if (!boundPhone) return;
+        var oldCode = chOldCode.value.trim();
+        if (!oldCode) { setErr(chOldCode, chOldCodeErr, '请输入短信验证码'); return; }
+        if (!chOldSentCode) { setErr(chOldCode, chOldCodeErr, '请先获取验证码'); return; }
+        if (oldCode !== chOldSentCode) { setErr(chOldCode, chOldCodeErr, '验证码错误，请重新输入'); return; }
+        setErr(chOldCode, chOldCodeErr, '');
+        // 原手机号校验通过：旧验证码作废，进入绑定新手机号
+        chOldSentCode = null;
+        clearInterval(chOldTimer);
+        chOldTimer = null;
+        chOldCountdown = 0;
+        renderChCodeBtn(chOldCodeBtn, 0, false);
+        resetChangeNewStep();
+        showChangeStep(2);
+        toast('原手机号验证通过，请绑定新手机号');
+        setTimeout(function () { chNewPhone.focus(); }, 0);
+        return;
+      }
+      if (!validateNewPhone()) return;
+      var phone = chNewPhone.value.trim();
+      var code = chNewCode.value.trim();
+      if (!code) { setErr(chNewCode, chNewCodeErr, '请输入短信验证码'); return; }
+      if (!chNewSentCode) { setErr(chNewCode, chNewCodeErr, '请先获取验证码'); return; }
+      if (phone !== chNewSentPhone) { setErr(chNewCode, chNewCodeErr, '手机号与验证码不匹配，请重新获取验证码'); return; }
+      if (code !== chNewSentCode) { setErr(chNewCode, chNewCodeErr, '验证码错误，请重新输入'); return; }
+      boundPhone = phone;
+      phoneBinding.phone = phone; // 同步给官网第二登录
+      closePhoneChangeModal();
+      syncPhoneState();
+      syncSecondState();
+      toast('手机号修改成功');
+    });
+
+    chPrev.addEventListener('click', function () {
+      // 返回第一步需重新验证原手机号
+      resetChangeNewStep();
+      resetChangeOldStep();
+      chOldCodeHint.textContent = '验证码将发送至原手机号 ' + maskPhone(boundPhone) + '，60 秒后可重新获取。';
+      showChangeStep(1);
+      setTimeout(function () { chOldCode.focus(); }, 0);
+    });
+
+    $('phone-change-close').addEventListener('click', closePhoneChangeModal);
+    $('phone-change-cancel').addEventListener('click', closePhoneChangeModal);
+    chMask.addEventListener('click', function (e) { if (e.target === chMask) closePhoneChangeModal(); });
+    // 「提交工单」由通用 a[href="#ticket-page"] 入口负责跳转，这里只需关闭弹窗
+    $('pc-ticket-link').addEventListener('click', function () { closePhoneChangeModal(); });
+
+    phoneEdit.addEventListener('click', function () {
+      if (boundPhone) { openPhoneChangeModal(); return; }
+      openPhoneModal('bind');
+    });
     // 第二登录依赖已绑定手机号：未绑定时先提示，确认后直接进入绑定手机号
     secondEdit.addEventListener('click', function () {
       if (!boundPhone) {
@@ -1302,8 +1535,7 @@
 
     /* ---------- 打开页面 ---------- */
     function openOrg(tabKey) {
-      $('ecs-page').hidden = true;
-      $('ticket-page').hidden = true;
+      hidePages('ecs-page', 'ticket-page', 'agent-wb-page');
       // 收起总览页与个人信息页，避免多层叠加
       if (dashPage && !dashPage.hidden) {
         document.querySelectorAll('.nav-btn').forEach(function (b) {
@@ -5233,8 +5465,7 @@
     });
 
     function open(wb) {
-      $('ecs-page').hidden = true;
-      $('ticket-page').hidden = true;
+      hidePages('ecs-page', 'ticket-page', 'profile-page', 'org-page');
       switchWb(typeof wb === 'string' ? wb : AGENT_WB);
       var dashPage = $('dashboard-page');
       if (dashPage && !dashPage.hidden) {
@@ -5242,8 +5473,6 @@
           if (b.textContent.indexOf('工作台总览') > -1) b.click();
         });
       }
-      var pf = $('profile-page');
-      if (pf) pf.hidden = true;
       page.hidden = false;
     }
     function close() { page.hidden = true; }
@@ -5408,19 +5637,25 @@
       showEcsView(view);
     });
 
-    // 按量计费项：标准价 + 官方折扣 + 用户专属折扣（10.00 折 = 不打折）
+    // 按量计费项：按关联关系分组，标准价 + 官方折扣 + 用户专属折扣（10.00 折 = 不打折）
+    var ECS_PRICE_GROUPS = [
+      { id: 'instance', name: '实例规格', desc: '按实例规格与运行时长计费' },
+      { id: 'network', name: '公网网络', desc: '公网流量与固定带宽' },
+      { id: 'storage', name: '块存储', desc: '系统盘与快照存储' }
+    ];
     var ECS_PRICES = [
-      { name: '[ECS]通用型 g6 实例', tag: '默认', price: 0.42, unit: '1小时', official: 10, mine: 10 },
-      { name: '[ECS]计算型 c6 实例', tag: '默认', price: 0.68, unit: '1小时', official: 9.5, mine: 9.5 },
-      { name: '[ECS]内存型 r6 实例', tag: '默认', price: 0.82, unit: '1小时', official: 10, mine: 9 },
-      { name: '[ECS]GPU 计算型 gn7 实例', tag: '默认', price: 12.6, unit: '1小时', official: 10, mine: 10 },
-      { name: '[ECS]公网出流量', tag: '默认', price: 0.8, unit: '1GB', official: 10, mine: 10 },
-      { name: '[ECS]公网固定带宽', tag: '默认', price: 0.063, unit: '1Mbps·小时', official: 10, mine: 8.5 },
-      { name: '[ECS]系统盘 SSD', tag: '默认', price: 0.0014, unit: '1GB·小时', official: 10, mine: 10 },
-      { name: '[ECS]快照存储', tag: '默认', price: 0.00017, unit: '1GB·小时', official: 10, mine: 10 }
+      { group: 'instance', name: '[ECS]通用型 g6 实例', tag: '默认', price: 0.42, unit: '1小时', official: 10, mine: 10 },
+      { group: 'instance', name: '[ECS]计算型 c6 实例', tag: '默认', price: 0.68, unit: '1小时', official: 9.5, mine: 9.5 },
+      { group: 'instance', name: '[ECS]内存型 r6 实例', tag: '默认', price: 0.82, unit: '1小时', official: 10, mine: 9 },
+      { group: 'instance', name: '[ECS]GPU 计算型 gn7 实例', tag: '默认', price: 12.6, unit: '1小时', official: 10, mine: 10 },
+      { group: 'network', name: '[ECS]公网出流量', tag: '默认', price: 0.8, unit: '1GB', official: 10, mine: 10 },
+      { group: 'network', name: '[ECS]公网固定带宽', tag: '默认', price: 0.063, unit: '1Mbps·小时', official: 10, mine: 8.5 },
+      { group: 'storage', name: '[ECS]系统盘 SSD', tag: '默认', price: 0.0014, unit: '1GB·小时', official: 10, mine: 10 },
+      { group: 'storage', name: '[ECS]快照存储', tag: '默认', price: 0.00017, unit: '1GB·小时', official: 10, mine: 10 }
     ];
     var priceBody = $('ecs-price-body');
     var priceSortBtn = $('ecs-price-sort');
+    var collapsedPriceGroups = {};
 
     function fmtUnitPrice(value, unit) {
       var text = String(Math.round(value * 100000) / 100000);
@@ -5434,25 +5669,48 @@
 
     function renderEcsPrices() {
       var sort = priceSortBtn.getAttribute('data-sort');
-      var rows = ECS_PRICES.slice();
-      if (sort !== 'none') {
-        rows.sort(function (a, b) {
-          var cmp = a.name.localeCompare(b.name, 'zh-CN');
-          return sort === 'asc' ? cmp : -cmp;
-        });
-      }
-      priceBody.innerHTML = rows.map(function (row) {
-        return '<tr>' +
-          '<td><span class="ecs-price-name">' + escapeHtml(row.name) + '</span></td>' +
-          '<td><span class="ecs-tag">' + escapeHtml(row.tag) + '</span></td>' +
-          '<td><span class="ecs-money">' + fmtUnitPriceHtml(row.price, row.unit) + '</span></td>' +
-          '<td><div class="ecs-discount"><b>' + row.official.toFixed(2) + '</b>' +
-            '<small class="ecs-discount-label">官方折扣价：</small><small class="ecs-discount-value">' + fmtUnitPriceHtml(row.price * row.official / 10, row.unit) + '</small></div></td>' +
-          '<td><div class="ecs-discount"><b>' + row.mine.toFixed(2) + '</b>' +
-            '<small class="ecs-discount-label">购买价：</small><small class="ecs-discount-value">' + fmtUnitPriceHtml(row.price * row.mine / 10, row.unit) + '</small></div></td>' +
-          '</tr>';
+      priceBody.innerHTML = ECS_PRICE_GROUPS.map(function (group, groupIndex) {
+        var rows = ECS_PRICES.filter(function (row) { return row.group === group.id; });
+        if (sort !== 'none') {
+          rows.sort(function (a, b) {
+            var cmp = a.name.localeCompare(b.name, 'zh-CN');
+            return sort === 'asc' ? cmp : -cmp;
+          });
+        }
+        var collapsed = !!collapsedPriceGroups[group.id];
+        var groupDomId = 'ecs-price-group-' + group.id;
+        var header = '<tr class="ecs-price-group-row' + (groupIndex > 0 ? ' is-after-group' : '') + '">' +
+          '<td colspan="5"><button type="button" class="ecs-price-group-toggle" data-price-group="' + group.id + '"' +
+            ' aria-expanded="' + (!collapsed) + '" aria-controls="' + groupDomId + '">' +
+            '<span class="ecs-price-group-chevron" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span>' +
+            '<span class="ecs-price-group-name">' + escapeHtml(group.name) + '</span>' +
+            '<span class="ecs-price-group-count">' + rows.length + ' 项</span>' +
+            '<span class="ecs-price-group-desc">' + escapeHtml(group.desc) + '</span>' +
+          '</button></td></tr>';
+        var bodyRows = collapsed ? '' : rows.map(function (row, rowIndex) {
+          return '<tr class="ecs-price-row' + (rowIndex === rows.length - 1 ? ' is-group-end' : '') + '">' +
+            '<td><span class="ecs-price-name">' + escapeHtml(row.name) + '</span></td>' +
+            '<td><span class="ecs-tag">' + escapeHtml(row.tag) + '</span></td>' +
+            '<td><span class="ecs-money">' + fmtUnitPriceHtml(row.price, row.unit) + '</span></td>' +
+            '<td><div class="ecs-discount"><b>' + row.official.toFixed(2) + '</b>' +
+              '<small class="ecs-discount-label">官方折扣价：</small><small class="ecs-discount-value">' + fmtUnitPriceHtml(row.price * row.official / 10, row.unit) + '</small></div></td>' +
+            '<td><div class="ecs-discount"><b>' + row.mine.toFixed(2) + '</b>' +
+              '<small class="ecs-discount-label">购买价：</small><small class="ecs-discount-value">' + fmtUnitPriceHtml(row.price * row.mine / 10, row.unit) + '</small></div></td>' +
+            '</tr>';
+        }).join('');
+        return '<tbody class="ecs-price-group' + (collapsed ? ' is-collapsed' : '') + '" id="' + groupDomId + '">' + header + bodyRows + '</tbody>';
       }).join('');
     }
+
+    priceBody.addEventListener('click', function (event) {
+      var toggle = event.target.closest('.ecs-price-group-toggle');
+      if (!toggle) return;
+      var groupId = toggle.getAttribute('data-price-group');
+      collapsedPriceGroups[groupId] = !collapsedPriceGroups[groupId];
+      renderEcsPrices();
+      var nextToggle = priceBody.querySelector('.ecs-price-group-toggle[data-price-group="' + groupId + '"]');
+      if (nextToggle) nextToggle.focus();
+    });
 
     priceSortBtn.addEventListener('click', function () {
       var next = { none: 'asc', asc: 'desc', desc: 'none' }[priceSortBtn.getAttribute('data-sort')];
@@ -5542,7 +5800,7 @@
             '<div class="ecs-pkg-card__prices">' +
               '<span class="ecs-pkg-discount">' + escapeHtml(item.discount) + '</span>' +
               '<div class="ecs-pkg-purchase">购买价：<strong><small>￥</small>' + escapeHtml(item.price) + '</strong></div>' +
-              '<div class="ecs-pkg-standard">官方标准价：￥ ' + escapeHtml(item.standardPrice) + '</div>' +
+              '<div class="ecs-pkg-standard">官方标准价：<s class="ecs-pkg-standard-price">￥ ' + escapeHtml(item.standardPrice) + '</s></div>' +
             '</div>' +
             '<button type="button" class="btn-primary ecs-pkg-buy" data-pkg-name="' + escapeHtml(item.name) + '">立即购买</button>' +
           '</div>' +
@@ -5913,8 +6171,7 @@
       entry.addEventListener('click', function (event) {
         event.preventDefault();
         if (!$('dashboard-page').hidden) document.querySelector('.nav-btn:not(.rg-switch-btn)').click();
-        $('profile-page').hidden = $('org-page').hidden = $('agent-wb-page').hidden = true;
-        $('ecs-page').hidden = true;
+        hidePages('profile-page', 'org-page', 'agent-wb-page', 'ecs-page');
         page.hidden = false;
         show('catalog');
       });
@@ -5970,6 +6227,18 @@
           }
         }
       }
+      return;
+    }
+
+    if (target === 'ecs-pricing') {
+      $('ecs-page').hidden = false;
+      var pricingEntry = document.querySelector('#ecs-menu [data-ecs-view="pricing"]');
+      if (pricingEntry) pricingEntry.click();
+      return;
+    }
+
+    if (['settlementunit', 'resourcegroup', 'resource', 'permission', 'secret', 'audit', 'quota'].indexOf(target) > -1) {
+      navigateAccessPage(target);
       return;
     }
 
