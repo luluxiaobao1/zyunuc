@@ -9,7 +9,7 @@
   <title>结算单元 - 访问控制 - 360智汇云</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="shared/base.css?v=20261116a">
-  <link rel="stylesheet" href="styles.css?v=20261222c">
+  <link rel="stylesheet" href="styles.css?v=20261222e">
 </head>
 
 <body>
@@ -643,8 +643,9 @@
               <h2 class="pf-card-hd">
                 <span>第二登录设置</span>
                 <button class="pf-card-edit" id="pf-second-edit" type="button">
-                  <svg viewBox="0 0 14 14" fill="none" width="14" height="14"><path d="M2 12h10M3.2 9.2l6.4-6.4 1.6 1.6-6.4 6.4H3.2V9.2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
-                  <span>编辑</span>
+                  <svg id="pf-second-edit-ico" viewBox="0 0 14 14" fill="none" width="14" height="14"><path d="M2 12h10M3.2 9.2l6.4-6.4 1.6 1.6-6.4 6.4H3.2V9.2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                  <svg id="pf-second-reset-ico" viewBox="0 0 24 24" fill="none" width="14" height="14" hidden><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span id="pf-second-edit-label">编辑</span>
                 </button>
               </h2>
               <div class="pf-card-bd pf-bind">
@@ -1078,11 +1079,22 @@
             </section>
           </div>
 
-          <section class="ecs-pricing" id="ecs-pricing-view" hidden aria-label="定价和资源包">
-            <div class="ecs-pricing-tabs" role="tablist" aria-label="定价和资源包">
-              <button type="button" class="active" data-pricing-tab="pricing" role="tab" aria-selected="true">定价和资源包</button>
-              <button type="button" data-pricing-tab="owned" role="tab" aria-selected="false">已购资源包</button>
-              <button type="button" data-pricing-tab="deduct" role="tab" aria-selected="false">抵扣明细</button>
+          <section class="ecs-pricing" id="ecs-pricing-view" data-pricing-scheme="1" hidden aria-label="定价和资源包">
+            <div class="ecs-pricing-head">
+              <div class="ecs-pricing-tabs" role="tablist" aria-label="定价和资源包">
+                <button type="button" class="active" data-pricing-tab="pricing" role="tab" aria-controls="ecs-pricing-panel" aria-selected="true">定价和资源包</button>
+                <button type="button" data-pricing-tab="usage" role="tab" aria-controls="ecs-pricing-panel" aria-selected="false" hidden>按量计费</button>
+                <button type="button" data-pricing-tab="packages" role="tab" aria-controls="ecs-pricing-panel" aria-selected="false" hidden>资源包</button>
+                <button type="button" data-pricing-tab="owned" role="tab" aria-controls="ecs-owned-panel" aria-selected="false">已购资源包</button>
+                <button type="button" data-pricing-tab="deduct" role="tab" aria-controls="ecs-deduct-panel" aria-selected="false">抵扣明细</button>
+              </div>
+              <div class="ecs-scheme-switch" id="ecs-scheme-switch" role="group" aria-label="页面展示方案切换">
+                <span class="ecs-scheme-label">展示方案</span>
+                <div class="ecs-scheme-seg">
+                  <button type="button" class="active" data-ecs-scheme="1" aria-pressed="true">方案1 · 合并展示</button>
+                  <button type="button" data-ecs-scheme="2" aria-pressed="false">方案2 · 分 Tab 展示</button>
+                </div>
+              </div>
             </div>
 
             <div class="ecs-pricing-panel ecs-pricing-panel--hero" id="ecs-pricing-panel" role="tabpanel">
@@ -1092,6 +1104,7 @@
                   <h3 class="ecs-pricing-sub">按量计费（后付费）
                     <span class="ecs-info" tabindex="0" data-tip="按实际用量结算，费用在账期结束后统一扣除">i</span>
                   </h3>
+                  <p class="ecs-pricing-intro ecs-usage-intro">先使用再付费，基于实际用量每个结算周期生成账单并从账户中扣除相应费用。适合短期需求，可避免资源浪费的风险。</p>
                   <div class="ecs-table-wrap ecs-table-wrap--grid">
                     <table class="ecs-data-table ecs-price-table">
                       <thead>
@@ -1108,6 +1121,7 @@
                   </div>
                 </section>
                 <section class="ecs-pricing-col ecs-pricing-col--pkg">
+                  <p class="ecs-pricing-intro ecs-package-intro">需预先支付一定时长或用量的费用，抵扣每个结算周期生成的账单。适合长期稳定使用的场景，折扣力度更大、较后付费更优惠。</p>
                   <div class="ecs-pricing-sub-row">
                     <h3 class="ecs-pricing-sub">资源包（预付费）
                       <span class="ecs-info" tabindex="0" data-tip="预先购买用量额度，优先抵扣按量计费费用">i</span>
@@ -2200,14 +2214,28 @@
             </div>
           </div>
           <div class="form-error" id="phone-input-error" hidden></div>
+          <div class="form-row" id="phone-oldpwd-row" hidden>
+            <label class="form-label required" for="phone-oldpwd">旧密码</label>
+            <div class="form-control">
+              <input type="password" id="phone-oldpwd" class="form-input" placeholder="请输入旧密码" autocomplete="off">
+            </div>
+          </div>
+          <div class="form-error" id="phone-oldpwd-error" hidden></div>
+          <div class="form-row form-row-sub" id="phone-oldpwd-hint-row" hidden>
+            <span class="form-label"></span>
+            <div class="form-control">
+              <p class="form-hint">忘记旧密码？请<a href="#ticket-page" id="phone-ticket-link">提交工单</a>，或联系企业管理员 <a href="mailto:lujingbao@360.cn">lujingbao@360.cn</a></p>
+              <p class="form-hint">密码不少于 8 位，须同时包含大写字母、小写字母和数字。</p>
+            </div>
+          </div>
           <div class="form-row" id="phone-pwd-row">
-            <label class="form-label required" for="phone-pwd">密码</label>
+            <label class="form-label required" for="phone-pwd" id="phone-pwd-label">密码</label>
             <div class="form-control">
               <input type="password" id="phone-pwd" class="form-input" placeholder="请设置第二登录密码" autocomplete="new-password">
             </div>
           </div>
           <div class="form-error" id="phone-pwd-error" hidden></div>
-          <div class="form-row form-row-sub" id="phone-pwd-hint-row">
+          <div class="form-row form-row-sub" id="phone-pwd-hint-row" hidden>
             <span class="form-label"></span>
             <p class="form-hint form-control">密码不少于 8 位，须同时包含大写字母、小写字母和数字。</p>
           </div>
@@ -2448,7 +2476,7 @@
     </section>
   </div>
 
-  <script src="app.js?v=20261222c"></script>
+  <script src="app.js?v=20261222e"></script>
 </body>
 
 </html>

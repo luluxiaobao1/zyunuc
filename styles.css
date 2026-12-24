@@ -3106,7 +3106,15 @@ span.md-tab {
   background: #fff;
   border-radius: var(--border-radius-md);
 }
-#ecs-page .ecs-pricing-tabs { display: flex; gap: 0; border-bottom: 1px solid #edf0f4; }
+#ecs-page .ecs-pricing-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-right: 16px;
+  border-bottom: 1px solid #edf0f4;
+}
+#ecs-page .ecs-pricing-tabs { display: flex; gap: 0; }
 #ecs-page .ecs-pricing-tabs button {
   height: 46px;
   padding: 0 18px;
@@ -3117,6 +3125,46 @@ span.md-tab {
 }
 #ecs-page .ecs-pricing-tabs button:hover { color: var(--primary-color); }
 #ecs-page .ecs-pricing-tabs button.active { color: var(--primary-color); border-bottom-color: var(--primary-color); font-weight: 500; }
+#ecs-page .ecs-pricing-tabs button[hidden] { display: none; }
+.ecs-scheme-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.ecs-scheme-label {
+  color: #59636e;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.ecs-scheme-seg {
+  display: inline-flex;
+  padding: 3px;
+  background: #f2f5f9;
+  border: 1px solid #dce4ed;
+  border-radius: 6px;
+}
+#ecs-page .ecs-scheme-seg button {
+  height: 30px;
+  padding: 0 12px;
+  color: #4b5563;
+  font-size: 13px;
+  border-radius: 4px;
+  white-space: nowrap;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+#ecs-page .ecs-scheme-seg button + button { margin-left: 2px; }
+#ecs-page .ecs-scheme-seg button:hover { color: var(--primary-color); }
+#ecs-page .ecs-scheme-seg button.active {
+  color: #fff;
+  background: var(--primary-color);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 82, 204, 0.2);
+}
+#ecs-page .ecs-scheme-seg button:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
 .ecs-pricing-panel { padding: 20px; }
 /* 顶部浅色科技感底纹：右上角网格 + 斜向光带，向下淡出 */
 .ecs-pricing-panel--hero {
@@ -3130,6 +3178,25 @@ span.md-tab {
 }
 .ecs-pricing-product { margin: 0; padding: 44px 12px 32px; color: #202020; font-size: 22px; font-weight: 600; }
 .ecs-pricing-cols { display: grid; grid-template-columns: minmax(742px, 780px) minmax(180px, 1fr); gap: 14px; align-items: start; }
+#ecs-pricing-view .ecs-pricing-col[hidden] { display: none; }
+#ecs-pricing-view[data-pricing-scheme="2"] .ecs-pricing-cols { display: block; padding-top: 20px; }
+#ecs-pricing-view[data-pricing-scheme="2"] .ecs-pricing-product,
+#ecs-pricing-view[data-pricing-scheme="2"] .ecs-pricing-col--usage .ecs-pricing-sub,
+#ecs-pricing-view[data-pricing-scheme="2"] .ecs-pricing-col--pkg .ecs-pricing-sub { display: none; }
+#ecs-pricing-view[data-pricing-scheme="2"] .ecs-pricing-col--pkg { margin-top: 0; }
+.ecs-pricing-intro { display: none; }
+#ecs-pricing-view[data-pricing-scheme="2"] .ecs-pricing-intro {
+  display: block;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  color: #4d5b6c;
+  background: #f7faff;
+  border: 1px solid #dce7f7;
+  border-left: 3px solid var(--primary-color);
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1.7;
+}
 .ecs-pricing-sub { display: flex; align-items: center; gap: 6px; margin: 0 0 16px; color: #202020; font-size: 18px; font-weight: 600; white-space: nowrap; }
 .ecs-pricing-sub-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; margin-bottom: 14px; }
 .ecs-pricing-sub-row .ecs-pricing-sub { margin-bottom: 0; }
@@ -3508,8 +3575,14 @@ span.md-tab {
 .ecs-status-pill--expired { color: #7f8a98; background: #f0f2f5; }
 
 @media (max-width: 1850px) {
-  .ecs-pricing-cols { grid-template-columns: minmax(0, 1fr); }
-  .ecs-pricing-col--pkg { margin-top: 14px; }
+  #ecs-pricing-view[data-pricing-scheme="1"] .ecs-pricing-cols {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 320px);
+  }
+  #ecs-pricing-view[data-pricing-scheme="1"] .ecs-pkg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #ecs-pricing-view[data-pricing-scheme="1"] .ecs-pricing-col--pkg { margin-top: 0; }
+  #ecs-pricing-view[data-pricing-scheme="1"] .ecs-pkg-buy { min-width: 112px; padding: 0 14px; }
 }
 @media (max-width: 1060px) {
   .ecs-pkg-grid { grid-template-columns: minmax(0, 1fr); }
@@ -3824,6 +3897,7 @@ span.md-tab {
   cursor: pointer;
 }
 .pf-card-edit:hover { color: #0052CC; }
+.pf-card-edit svg[hidden] { display: none; }
 
 .pf-bind-val.is-empty { color: var(--text-tertiary); }
 
@@ -3853,6 +3927,11 @@ span.md-tab {
 .modal-phone .form-label { width: 64px; white-space: nowrap; }
 .modal-phone .form-error { margin-left: 76px; }
 .modal-phone .form-row[hidden] { display: none; }
+.form-hint a {
+  color: var(--primary-color);
+  text-decoration: none;
+}
+.form-hint a:hover { text-decoration: underline; }
 .modal-phone .form-input[readonly] {
   background: #F5F7FA;
   color: var(--text-secondary);

@@ -1006,18 +1006,26 @@
     var phoneEditLabel = $('pf-phone-edit-label');
     var secondVal = $('pf-second-val');
     var secondEdit = $('pf-second-edit');
+    var secondEditIco = $('pf-second-edit-ico');
+    var secondResetIco = $('pf-second-reset-ico');
+    var secondEditLabel = $('pf-second-edit-label');
     var mask = $('phone-mask');
     var inPhone = $('phone-input');
+    var inOldPwd = $('phone-oldpwd');
     var inPwd = $('phone-pwd');
+    var pwdLabel = $('phone-pwd-label');
     var inCode = $('phone-code');
     var codeBtn = $('phone-code-btn');
+    var oldPwdRow = $('phone-oldpwd-row');
+    var oldPwdHintRow = $('phone-oldpwd-hint-row');
     var pwdRow = $('phone-pwd-row');
     var pwdHintRow = $('phone-pwd-hint-row');
     var phoneConfirm = $('phone-confirm');
     var errPhone = $('phone-input-error');
+    var errOldPwd = $('phone-oldpwd-error');
     var errPwd = $('phone-pwd-error');
     var errCode = $('phone-code-error');
-    var modalMode = 'bind';        // bind：手机绑定；second：第二登录设置
+    var modalMode = 'bind';        // bind：手机绑定；second：第二登录设置；reset：重置第二登录密码
     var PWD_RULE_TIP = '密码不少于8位，须同时包含大写字母、小写字母和数字';
 
     // 修改手机号弹窗：第一步验证原手机号，第二步绑定新手机号
@@ -1072,6 +1080,16 @@
       var on = !!phoneBinding.pwd;
       secondVal.textContent = on ? '已设置' : '未设置';
       secondVal.classList.toggle('is-empty', !on);
+      secondEditLabel.textContent = on ? '重置密码' : '编辑';
+      // SVG 元素没有 HTMLElement.hidden 反射，需直接操作属性
+      if (on) {
+        secondEditIco.setAttribute('hidden', '');
+        secondResetIco.removeAttribute('hidden');
+      } else {
+        secondEditIco.removeAttribute('hidden');
+        secondResetIco.setAttribute('hidden', '');
+      }
+      secondEdit.setAttribute('aria-label', on ? '重置第二登录密码' : '设置第二登录');
     }
 
     function setErr(input, errEl, msg) {
@@ -1105,39 +1123,57 @@
       var v = inPhone.value.trim();
       if (!v) { setErr(inPhone, errPhone, '请输入手机号'); return false; }
       if (!PHONE_RE.test(v)) { setErr(inPhone, errPhone, '请输入正确的11位手机号'); return false; }
-      if (v === boundPhone && modalMode !== 'second') { setErr(inPhone, errPhone, '该手机号已绑定当前账号'); return false; }
+      if (v === boundPhone && modalMode === 'bind') { setErr(inPhone, errPhone, '该手机号已绑定当前账号'); return false; }
       setErr(inPhone, errPhone, '');
       return true;
     }
 
     function validatePwd() {
       var v = inPwd.value;
-      if (!v) { setErr(inPwd, errPwd, '请设置密码'); return false; }
+      if (!v) { setErr(inPwd, errPwd, modalMode === 'reset' ? '请设置新密码' : '请设置密码'); return false; }
       if (!checkPwdRule(v)) { setErr(inPwd, errPwd, PWD_RULE_TIP); return false; }
+      if (modalMode === 'reset' && inOldPwd.value && v === inOldPwd.value) { setErr(inPwd, errPwd, '新密码不能与旧密码相同'); return false; }
       setErr(inPwd, errPwd, '');
       return true;
     }
 
+    function validateOldPwd() {
+      var v = inOldPwd.value;
+      if (!v) { setErr(inOldPwd, errOldPwd, '请输入旧密码'); return false; }
+      if (v !== phoneBinding.pwd) { setErr(inOldPwd, errOldPwd, '旧密码错误，请重新输入'); return false; }
+      setErr(inOldPwd, errOldPwd, '');
+      return true;
+    }
+
     function openPhoneModal(mode) {
-      modalMode = mode === 'second' ? 'second' : 'bind';
+      var isReset = mode === 'reset';
+      modalMode = isReset ? 'reset' : (mode === 'second' ? 'second' : 'bind');
       var isSecond = modalMode === 'second';
-      var phoneLocked = isSecond && !!boundPhone;
-      $('phone-modal-title').textContent = isSecond
-        ? '第二登录设置'
-        : (boundPhone ? '修改手机号' : '绑定手机号');
-      pwdRow.hidden = !isSecond;
-      pwdHintRow.hidden = !isSecond;
-      phoneConfirm.textContent = isSecond ? '确定' : '确定绑定';
+      var isPwdMode = isSecond || isReset;
+      var phoneLocked = isPwdMode && !!boundPhone;
+      $('phone-modal-title').textContent = isReset
+        ? '重置第二登录密码'
+        : (isSecond ? '第二登录设置' : (boundPhone ? '修改手机号' : '绑定手机号'));
+      oldPwdRow.hidden = oldPwdHintRow.hidden = !isReset;
+      pwdRow.hidden = !isPwdMode;
+      pwdHintRow.hidden = isPwdMode;
+      pwdLabel.textContent = isReset ? '新密码' : '密码';
+      inPwd.placeholder = isReset ? '请设置新的第二登录密码' : '请设置第二登录密码';
+      phoneConfirm.textContent = isPwdMode ? '确定' : '确定绑定';
       inPhone.value = phoneLocked ? boundPhone : '';
       inPhone.readOnly = phoneLocked;
+      inOldPwd.value = '';
       inPwd.value = '';
       inCode.value = '';
       setErr(inPhone, errPhone, '');
+      setErr(inOldPwd, errOldPwd, '');
       setErr(inPwd, errPwd, '');
       setErr(inCode, errCode, '');
       renderCodeBtn(); // 倒计时跨弹框保留，防止关闭重开绕过 60s 限制
       mask.hidden = false;
-      setTimeout(function () { (phoneLocked ? inPwd : inPhone).focus(); }, 0);
+      setTimeout(function () {
+        (phoneLocked ? (isReset ? inOldPwd : inPwd) : inPhone).focus();
+      }, 0);
     }
     function closePhoneModal() { mask.hidden = true; }
 
@@ -1152,6 +1188,14 @@
     inPhone.addEventListener('input', function () { if (!errPhone.hidden) validatePhone(); });
     inPwd.addEventListener('blur', function () { if (inPwd.value) validatePwd(); });
     inPwd.addEventListener('input', function () { if (!errPwd.hidden) validatePwd(); });
+    inOldPwd.addEventListener('blur', function () { if (inOldPwd.value) validateOldPwd(); });
+    inOldPwd.addEventListener('input', function () {
+      if (!errOldPwd.hidden) validateOldPwd();
+      if (!errPwd.hidden) {
+        if (inPwd.value && modalMode === 'reset') validatePwd();
+        else setErr(inPwd, errPwd, '');
+      }
+    });
     inCode.addEventListener('input', function () { if (!errCode.hidden) setErr(inCode, errCode, ''); });
 
     codeBtn.addEventListener('click', function () {
@@ -1165,10 +1209,12 @@
     });
 
     $('phone-confirm').addEventListener('click', function () {
-      var isSecond = modalMode === 'second';
+      var isReset = modalMode === 'reset';
+      var isSecond = modalMode === 'second' || isReset;
       var okPhone = validatePhone();
+      var okOldPwd = modalMode === 'reset' ? validateOldPwd() : true;
       var okPwd = isSecond ? validatePwd() : true;
-      if (!okPhone || !okPwd) return;
+      if (!okPhone || !okOldPwd || !okPwd) return;
       var phone = inPhone.value.trim();
       var code = inCode.value.trim();
       if (!code) { setErr(inCode, errCode, '请输入短信验证码'); return; }
@@ -1192,7 +1238,7 @@
       syncPhoneState();
       syncSecondState();
       closePhoneModal();
-      toast(isSecond ? '第二登录设置成功' : '手机号绑定成功');
+      toast(isReset ? '第二登录密码重置成功' : (isSecond ? '第二登录设置成功' : '手机号绑定成功'));
     });
 
     /* ---------- 修改手机号：先验证原手机号，再绑定新手机号 ---------- */
@@ -1397,8 +1443,10 @@
         }, { title: '提示', okText: '确认', danger: false });
         return;
       }
-      openPhoneModal('second');
+      openPhoneModal(phoneBinding.pwd ? 'reset' : 'second');
     });
+    // 「提交工单」由通用 a[href="#ticket-page"] 入口负责跳转，这里只需关闭弹窗
+    $('phone-ticket-link').addEventListener('click', function () { closePhoneModal(); });
     $('phone-cancel').addEventListener('click', closePhoneModal);
     $('phone-close').addEventListener('click', closePhoneModal);
     mask.addEventListener('click', function (e) { if (e.target === mask) closePhoneModal(); });
@@ -5857,21 +5905,63 @@
     });
 
     var pricingTabs = pricingView.querySelectorAll('[data-pricing-tab]');
+    var pricingSchemeBtns = pricingView.querySelectorAll('[data-ecs-scheme]');
+    var pricingPanel = $('ecs-pricing-panel');
+    var usageCol = pricingView.querySelector('.ecs-pricing-col--usage');
+    var pkgCol = pricingView.querySelector('.ecs-pricing-col--pkg');
+    var pricingScheme = '1';
+    var activePricingTab = 'pricing';
+
+    function normalizePricingTab(name) {
+      if (pricingScheme === '2') return name === 'pricing' ? 'usage' : name;
+      return (name === 'usage' || name === 'packages') ? 'pricing' : name;
+    }
+
     function showPricingTab(name) {
+      var next = normalizePricingTab(name);
+      activePricingTab = next;
       pricingTabs.forEach(function (tab) {
-        var active = tab.getAttribute('data-pricing-tab') === name;
+        var active = tab.getAttribute('data-pricing-tab') === next;
         tab.classList.toggle('active', active);
         tab.setAttribute('aria-selected', String(active));
       });
-      $('ecs-pricing-panel').hidden = name !== 'pricing';
-      $('ecs-owned-panel').hidden = name !== 'owned';
-      $('ecs-deduct-panel').hidden = name !== 'deduct';
+      pricingPanel.hidden = next !== 'pricing' && next !== 'usage' && next !== 'packages';
+      usageCol.hidden = pricingScheme === '2' && next === 'packages';
+      pkgCol.hidden = pricingScheme === '2' && next === 'usage';
+      $('ecs-owned-panel').hidden = next !== 'owned';
+      $('ecs-deduct-panel').hidden = next !== 'deduct';
     }
+
+    function applyPricingScheme(scheme) {
+      pricingScheme = scheme === '2' ? '2' : '1';
+      pricingView.setAttribute('data-pricing-scheme', pricingScheme);
+      pricingSchemeBtns.forEach(function (btn) {
+        var active = btn.getAttribute('data-ecs-scheme') === pricingScheme;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      pricingTabs.forEach(function (tab) {
+        var name = tab.getAttribute('data-pricing-tab');
+        var isSplitOnly = name === 'usage' || name === 'packages';
+        tab.hidden = pricingScheme === '1' ? isSplitOnly : name === 'pricing';
+      });
+      showPricingTab(activePricingTab);
+    }
+
     pricingTabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
         showPricingTab(tab.getAttribute('data-pricing-tab'));
       });
     });
+    pricingSchemeBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var next = btn.getAttribute('data-ecs-scheme');
+        if (next === pricingScheme) return;
+        applyPricingScheme(next);
+        $('ecs-scroll').scrollTop = 0;
+      });
+    });
+    applyPricingScheme('1');
 
     renderEcsPrices();
 
